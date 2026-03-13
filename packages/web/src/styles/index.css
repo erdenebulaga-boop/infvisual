@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #21262d;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #484f58;
+}
+
+/* Service node styling */
+.service-node {
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.service-node:hover {
+  z-index: 10;
+}
+
+.service-node.dragging {
+  cursor: grabbing;
+  opacity: 0.9;
+}
+
+/* Status indicators */
+.status-healthy {
+  border-color: #22c55e;
+}
+
+.status-warning {
+  border-color: #f59e0b;
+  animation: pulseWarning 2s ease-in-out infinite;
+}
+
+.status-critical {
+  border-color: #ef4444;
+  animation: pulseCritical 0.8s ease-in-out infinite;
+}
+
+.status-unknown {
+  border-color: #6b7280;
+}
+
+.status-offline {
+  border-color: #374151;
+  opacity: 0.6;
+}
+
+@keyframes pulseWarning {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+}
+
+@keyframes pulseCritical {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+  50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+}
+
+/* Relation lines */
+.relation-line {
+  stroke-dasharray: 5, 5;
+  animation: flowLine 1s linear infinite;
+}
+
+@keyframes flowLine {
+  from { stroke-dashoffset: 10; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Canvas */
+.canvas {
+  background-image:
+    radial-gradient(circle, #30363d 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Alert panel */
+.alert-item {
+  border-left: 3px solid;
+}
+
+.alert-item.warning {
+  border-left-color: #f59e0b;
+}
+
+.alert-item.critical {
+  border-left-color: #ef4444;
+}
+
+/* Sparkline */
+.sparkline {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

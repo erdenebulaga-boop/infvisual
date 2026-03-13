@@ -1,0 +1,131 @@
+{
+  "version": "1.0",
+  "name": "E-Commerce Platform",
+  "description": "Microservices architecture for e-commerce",
+
+  "services": [
+    {
+      "id": "api-gateway",
+      "name": "API Gateway",
+      "type": "gateway",
+      "host": "localhost",
+      "port": 8080,
+      "protocol": "http",
+      "healthCheck": { "path": "/health" },
+      "position": { "x": 400, "y": 50 }
+    },
+    {
+      "id": "auth-service",
+      "name": "Auth Service",
+      "type": "service",
+      "host": "localhost",
+      "port": 3001,
+      "protocol": "http",
+      "healthCheck": { "path": "/health" },
+      "position": { "x": 150, "y": 200 }
+    },
+    {
+      "id": "user-service",
+      "name": "User Service",
+      "type": "service",
+      "host": "localhost",
+      "port": 3002,
+      "protocol": "http",
+      "healthCheck": { "path": "/health" },
+      "position": { "x": 400, "y": 200 }
+    },
+    {
+      "id": "order-service",
+      "name": "Order Service",
+      "type": "service",
+      "host": "localhost",
+      "port": 3003,
+      "protocol": "http",
+      "healthCheck": { "path": "/health" },
+      "position": { "x": 650, "y": 200 }
+    },
+    {
+      "id": "postgres-db",
+      "name": "PostgreSQL",
+      "type": "database",
+      "host": "localhost",
+      "port": 5432,
+      "protocol": "postgres",
+      "position": { "x": 250, "y": 400 }
+    },
+    {
+      "id": "redis-cache",
+      "name": "Redis Cache",
+      "type": "cache",
+      "host": "localhost",
+      "port": 6379,
+      "protocol": "redis",
+      "position": { "x": 550, "y": 400 }
+    },
+    {
+      "id": "rabbitmq",
+      "name": "RabbitMQ",
+      "type": "queue",
+      "host": "localhost",
+      "port": 5672,
+      "protocol": "amqp",
+      "position": { "x": 400, "y": 550 }
+    }
+  ],
+
+  "relations": [
+    { "from": "api-gateway", "to": "auth-service", "type": "http" },
+    { "from": "api-gateway", "to": "user-service", "type": "http" },
+    { "from": "api-gateway", "to": "order-service", "type": "http" },
+    { "from": "auth-service", "to": "postgres-db", "type": "database" },
+    { "from": "user-service", "to": "postgres-db", "type": "database" },
+    { "from": "user-service", "to": "redis-cache", "type": "cache" },
+    { "from": "order-service", "to": "postgres-db", "type": "database" },
+    { "from": "order-service", "to": "redis-cache", "type": "cache" },
+    { "from": "order-service", "to": "rabbitmq", "type": "queue" }
+  ],
+
+  "groups": [
+    { "name": "API Layer", "color": "#3b82f6", "services": ["api-gateway"] },
+    { "name": "Business Services", "color": "#22c55e", "services": ["auth-service", "user-service", "order-service"] },
+    { "name": "Data Layer", "color": "#8b5cf6", "services": ["postgres-db", "redis-cache", "rabbitmq"] }
+  ],
+
+  "alerts": [
+    {
+      "name": "High Response Time",
+      "condition": { "metric": "responseTime", "operator": "gt", "value": 500 },
+      "severity": "critical"
+    },
+    {
+      "name": "Elevated Response Time",
+      "condition": { "metric": "responseTime", "operator": "gt", "value": 200 },
+      "severity": "warning"
+    },
+    {
+      "name": "High Error Rate",
+      "condition": { "metric": "errorRate", "operator": "gt", "value": 5 },
+      "severity": "critical"
+    }
+  ],
+
+  "observer": {
+    "enabled": true,
+    "healthCheckInterval": 30,
+    "discoveryInterval": 60,
+    "discovery": {
+      "enabled": true,
+      "docker": true,
+      "ports": [3000, 3001, 3002, 3003, 5432, 6379, 5672, 8080]
+    }
+  },
+
+  "dashboard": {
+    "theme": "dark",
+    "refreshInterval": 2000,
+    "showMetrics": true,
+    "showLabels": true,
+    "animateConnections": true,
+    "gridSize": 20
+  }
+}

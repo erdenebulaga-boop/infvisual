@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Visualizer - dbdiagram-style Monitoring</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            dark: {
+              bg: '#0d1117',
+              card: '#161b22',
+              elevated: '#21262d',
+              border: '#30363d',
+              text: '#c9d1d9',
+              muted: '#8b949e',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Canvas grid */
+    .canvas {
+      background-image: radial-gradient(circle, #30363d 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Service node */
+    .service-node {
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+      cursor: grab;
+    }
+    .service-node:active { cursor: grabbing; }
+    .service-node.selected {
+      ring: 2px;
+      ring-color: #3b82f6;
+    }
+
+    /* Status animations */
+    @keyframes pulseWarning {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+    @keyframes pulseCritical {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+      50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+    }
+    .status-warning { animation: pulseWarning 2s ease-in-out infinite; }
+    .status-critical { animation: pulseCritical 0.8s ease-in-out infinite; }
+
+    /* Flow animation */
+    @keyframes flowLine {
+      from { stroke-dashoffset: 10; }
+      to { stroke-dashoffset: 0; }
+    }
+    .relation-line {
+      stroke-dasharray: 5, 5;
+      animation: flowLine 1s linear infinite;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #21262d; }
+    ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+  </style>
+</head>
+<body class="bg-dark-bg text-dark-text h-screen overflow-hidden">
+  <div id="app" class="h-full flex flex-col">
+    <!-- Header -->
+    <header id="header" class="h-14 bg-dark-card border-b border-dark-border px-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="text-2xl">🔍</div>
+        <div>
+          <h1 class="text-lg font-semibold">System Visualizer</h1>
+          <p class="text-xs text-dark-muted">dbdiagram-style Monitoring</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-6">
+        <div id="stats" class="flex items-center gap-4"></div>
+        <div class="h-8 w-px bg-dark-border"></div>
+        <button id="alertsBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-dark-elevated text-dark-muted hover:bg-dark-border transition-colors">
+          <span>🚨</span>
+          <span class="text-sm font-medium">Alerts</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <div id="connectionDot" class="w-2 h-2 rounded-full bg-red-500"></div>
+          <span id="connectionText" class="text-xs text-dark-muted">Connecting...</span>
+        </div>
+        <div id="clock" class="text-sm font-mono text-dark-muted"></div>
+      </div>
+    </header>
+
+    <!-- Main canvas -->
+    <main class="flex-1 relative overflow-hidden">
+      <div id="canvas" class="canvas absolute inset-0 overflow-auto">
+        <svg id="relationsSvg" class="absolute inset-0 pointer-events-none" style="width: 100%; height: 100%;"></svg>
+        <div id="nodesContainer"></div>
+      </div>
+
+      <!-- Legend -->
+      <div class="absolute bottom-4 left-4 bg-dark-card/90 backdrop-blur-sm border border-dark-border rounded-lg p-3">
+        <div class="text-xs text-dark-muted mb-2 font-medium">Status</div>
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-green-500"></div><span class="text-xs">Healthy</span></div>
+          <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-amber-500"></div><span class="text-xs">Warning</span></div>
+          <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-red-500"></div><span class="text-xs">Critical</span></div>
+        </div>
+      </div>
+
+      <!-- Help -->
+      <div class="absolute bottom-4 right-4 bg-dark-card/90 backdrop-blur-sm border border-dark-border rounded-lg p-3 text-xs text-dark-muted">
+        <p>• Drag nodes to reposition</p>
+        <p>• Click node for details</p>
+        <p>• Real-time updates via WebSocket</p>
+      </div>
+    </main>
+
+    <!-- Detail panel (hidden by default) -->
+    <div id="detailPanel" class="fixed right-0 top-0 h-full w-96 bg-dark-card border-l border-dark-border shadow-2xl z-50 transform translate-x-full transition-transform duration-200"></div>
+
+    <!-- Alert panel (hidden by default) -->
+    <div id="alertPanel" class="fixed right-0 top-0 h-full w-96 bg-dark-card border-l border-dark-border shadow-2xl z-50 transform translate-x-full transition-transform duration-200"></div>
+  </div>
+
+  <script>
+    // ============================================
+    // STATE
+    // ============================================
+    const state = {
+      services: [],
+      relations: [],
+      groups: [],
+      alerts: [],
+      config: null,
+      selectedService: null,
+      isConnected: false,
+    };
+
+    // ============================================
+    // UTILITIES
+    // ============================================
+    const statusColors = {
+      healthy: '#22c55e',
+      warning: '#f59e0b',
+      critical: '#ef4444',
+      unknown: '#6b7280',
+      offline: '#374151',
+    };
+
+    const serviceIcons = {
+      api: '🌐', service: '⚙️', database: '🗄️', cache: '⚡',
+      queue: '📬', storage: '💾', external: '🔗', frontend: '🖥️',
+      worker: '👷', proxy: '🔀',
+    };
+
+    const relationColors = {
+      http: '#3b82f6', grpc: '#8b5cf6', tcp: '#6b7280', database: '#f59e0b',
+      cache: '#ef4444', queue: '#22c55e', event: '#ec4899', websocket: '#06b6d4',
+    };
+
+    function formatResponseTime(ms) {
+      if (ms < 1) return '<1ms';
+      if (ms < 1000) return `${Math.round(ms)}ms`;
+      return `${(ms / 1000).toFixed(1)}s`;
+    }
+
+    function formatErrorRate(rate) {
+      if (rate < 0.01) return '0%';
+      if (rate < 1) return `${rate.toFixed(2)}%`;
+      return `${rate.toFixed(1)}%`;
+    }
+
+    // ============================================
+    // WEBSOCKET
+    // ============================================
+    let ws = null;
+    let reconnectTimeout = null;
+
+    function connect() {
+      ws = new WebSocket(`ws://${window.location.host}`);
+
+      ws.onopen = () => {
+        state.isConnected = true;
+        updateConnectionStatus();
+        console.log('WebSocket connected');
+      };
+
+      ws.onclose = () => {
+        state.isConnected = false;
+        updateConnectionStatus();
+        reconnectTimeout = setTimeout(connect, 3000);
+      };
+
+      ws.onmessage = (event) => {
+        const message = JSON.parse(event.data);
+        handleMessage(message);
+      };
+    }
+
+    function handleMessage(message) {
+      switch (message.type) {
+        case 'init':
+          state.services = message.data.services;
+          state.relations = message.data.relations;
+          state.groups = message.data.groups;
+          state.alerts = message.data.alerts;
+          state.config = message.data.config;
+          render();
+          break;
+        case 'services_update':
+          state.services = message.data.services;
+          updateNodes();
+          updateStats();
+          break;
+        case 'alert_new':
+          state.alerts.push(message.data);
+          updateAlertButton();
+          break;
+        case 'alert_resolved':
+          state.alerts = state.alerts.filter(a => a.id !== message.data);
+          updateAlertButton();
+          break;
+        case 'position_update':
+          const service = state.services.find(s => s.id === message.data.id);
+          if (service) {
+            service.position = message.data.position;
+            updateNodePosition(service);
+            renderRelations();
+          }
+          break;
+      }
+    }
+
+    function sendMessage(message) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(message));
+      }
+    }
+
+    // ============================================
+    // RENDERING
+    // ============================================
+    function render() {
+      renderNodes();
+      renderRelations();
+      updateStats();
+      updateAlertButton();
+    }
+
+    function renderNodes() {
+      const container = document.getElementById('nodesContainer');
+      container.innerHTML = '';
+
+      state.services.forEach(service => {
+        const node = createNode(service);
+        container.appendChild(node);
+      });
+    }
+
+    function createNode(service) {
+      const statusColor = statusColors[service.status];
+      const icon = serviceIcons[service.type] || '⚙️';
+
+      const node = document.createElement('div');
+      node.id = `node-${service.id}`;
+      node.className = `service-node absolute select-none bg-dark-card border-2 rounded-lg shadow-lg min-w-[180px] status-${service.status}`;
+      node.style.left = `${service.position.x}px`;
+      node.style.top = `${service.position.y}px`;
+      node.style.borderColor = statusColor;
+      node.style.zIndex = '1';
+
+      node.innerHTML = `
+        <div class="px-3 py-2 rounded-t-md flex items-center gap-2" style="background-color: ${service.color || statusColor}20">
+          <span class="text-lg">${icon}</span>
+          <span class="font-semibold text-sm truncate">${service.name}</span>
+          <div class="ml-auto w-2.5 h-2.5 rounded-full" style="background-color: ${statusColor}"></div>
+        </div>
+        <div class="px-3 py-2 space-y-1">
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-dark-muted">Response</span>
+            <span class="font-mono font-medium ${service.metrics.responseTime > 500 ? 'text-red-400' : service.metrics.responseTime > 200 ? 'text-amber-400' : 'text-green-400'}">${formatResponseTime(service.metrics.responseTime)}</span>
+          </div>
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-dark-muted">Errors</span>
+            <span class="font-mono font-medium ${service.metrics.errorRate > 5 ? 'text-red-400' : service.metrics.errorRate > 1 ? 'text-amber-400' : 'text-green-400'}">${formatErrorRate(service.metrics.errorRate)}</span>
+          </div>
+        </div>
+        <div class="px-3 py-1 border-t border-dark-border">
+          <span class="text-xs text-dark-muted font-mono">:${service.port}</span>
+        </div>
+      `;
+
+      // Drag handling
+      let isDragging = false;
+      let dragOffset = { x: 0, y: 0 };
+
+      node.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        isDragging = true;
+        dragOffset = { x: e.offsetX, y: e.offsetY };
+        node.style.zIndex = '100';
+        node.style.opacity = '0.9';
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const canvas = document.getElementById('canvas');
+        const rect = canvas.getBoundingClientRect();
+        let x = e.clientX - rect.left - dragOffset.x;
+        let y = e.clientY - rect.top - dragOffset.y;
+        x = Math.round(x / 20) * 20;
+        y = Math.round(y / 20) * 20;
+        service.position = { x, y };
+        node.style.left = `${x}px`;
+        node.style.top = `${y}px`;
+        renderRelations();
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (isDragging) {
+          isDragging = false;
+          node.style.zIndex = '1';
+          node.style.opacity = '1';
+          sendMessage({ type: 'position_update', timestamp: Date.now(), data: { id: service.id, position: service.position } });
+        }
+      });
+
+      node.addEventListener('click', (e) => {
+        if (!isDragging) {
+          showServiceDetail(service);
+        }
+      });
+
+      return node;
+    }
+
+    function updateNodes() {
+      state.services.forEach(service => {
+        const node = document.getElementById(`node-${service.id}`);
+        if (!node) return;
+
+        const statusColor = statusColors[service.status];
+        node.style.borderColor = statusColor;
+        node.className = `service-node absolute select-none bg-dark-card border-2 rounded-lg shadow-lg min-w-[180px] status-${service.status}`;
+
+        // Update metrics
+        const metricsDiv = node.querySelector('.px-3.py-2.space-y-1');
+        if (metricsDiv) {
+          metricsDiv.innerHTML = `
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-dark-muted">Response</span>
+              <span class="font-mono font-medium ${service.metrics.responseTime > 500 ? 'text-red-400' : service.metrics.responseTime > 200 ? 'text-amber-400' : 'text-green-400'}">${formatResponseTime(service.metrics.responseTime)}</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-dark-muted">Errors</span>
+              <span class="font-mono font-medium ${service.metrics.errorRate > 5 ? 'text-red-400' : service.metrics.errorRate > 1 ? 'text-amber-400' : 'text-green-400'}">${formatErrorRate(service.metrics.errorRate)}</span>
+            </div>
+          `;
+        }
+      });
+    }
+
+    function updateNodePosition(service) {
+      const node = document.getElementById(`node-${service.id}`);
+      if (node) {
+        node.style.left = `${service.position.x}px`;
+        node.style.top = `${service.position.y}px`;
+      }
+    }
+
+    function renderRelations() {
+      const svg = document.getElementById('relationsSvg');
+      const serviceMap = new Map(state.services.map(s => [s.id, s]));
+
+      let html = '<defs>';
+      state.relations.forEach(rel => {
+        const color = rel.color || relationColors[rel.type] || '#6b7280';
+        html += `<marker id="arrow-${rel.id}" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="${color}"/></marker>`;
+      });
+      html += '</defs>';
+
+      state.relations.forEach(rel => {
+        const from = serviceMap.get(rel.from);
+        const to = serviceMap.get(rel.to);
+        if (!from || !to) return;
+
+        const color = rel.color || relationColors[rel.type] || '#6b7280';
+        const nodeWidth = 180;
+        const nodeHeight = 100;
+
+        // Calculate connection points
+        const fromCenter = { x: from.position.x + nodeWidth / 2, y: from.position.y + nodeHeight / 2 };
+        const toCenter = { x: to.position.x + nodeWidth / 2, y: to.position.y + nodeHeight / 2 };
+
+        const dx = toCenter.x - fromCenter.x;
+        const dy = toCenter.y - fromCenter.y;
+
+        let startPoint, endPoint;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          startPoint = dx > 0 ? { x: from.position.x + nodeWidth, y: fromCenter.y } : { x: from.position.x, y: fromCenter.y };
+          endPoint = dx > 0 ? { x: to.position.x, y: toCenter.y } : { x: to.position.x + nodeWidth, y: toCenter.y };
+        } else {
+          startPoint = dy > 0 ? { x: fromCenter.x, y: from.position.y + nodeHeight } : { x: fromCenter.x, y: from.position.y };
+          endPoint = dy > 0 ? { x: toCenter.x, y: to.position.y } : { x: toCenter.x, y: to.position.y + nodeHeight };
+        }
+
+        const midX = (startPoint.x + endPoint.x) / 2;
+        const midY = (startPoint.y + endPoint.y) / 2;
+
+        // Bezier curve
+        let path;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          path = `M ${startPoint.x} ${startPoint.y} C ${midX} ${startPoint.y}, ${midX} ${endPoint.y}, ${endPoint.x} ${endPoint.y}`;
+        } else {
+          path = `M ${startPoint.x} ${startPoint.y} C ${startPoint.x} ${midY}, ${endPoint.x} ${midY}, ${endPoint.x} ${endPoint.y}`;
+        }
+
+        html += `<path d="${path}" fill="none" stroke="black" stroke-width="4" opacity="0.1"/>`;
+        html += `<path d="${path}" fill="none" stroke="${color}" stroke-width="2" marker-end="url(#arrow-${rel.id})" class="relation-line" opacity="0.8"/>`;
+
+        // Label
+        html += `<rect x="${midX - 25}" y="${midY - 10}" width="50" height="20" rx="4" fill="#161b22" stroke="${color}" stroke-width="1" opacity="0.9"/>`;
+        html += `<text x="${midX}" y="${midY + 4}" text-anchor="middle" fill="#c9d1d9" font-size="10" font-family="JetBrains Mono">${rel.type}</text>`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function updateStats() {
+      const healthy = state.services.filter(s => s.status === 'healthy').length;
+      const warning = state.services.filter(s => s.status === 'warning').length;
+      const critical = state.services.filter(s => s.status === 'critical').length;
+
+      document.getElementById('stats').innerHTML = `
+        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-green-500"></div><span class="text-sm font-medium">${healthy}</span><span class="text-xs text-dark-muted">Healthy</span></div>
+        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-amber-500"></div><span class="text-sm font-medium">${warning}</span><span class="text-xs text-dark-muted">Warning</span></div>
+        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-red-500"></div><span class="text-sm font-medium">${critical}</span><span class="text-xs text-dark-muted">Critical</span></div>
+      `;
+    }
+
+    function updateConnectionStatus() {
+      document.getElementById('connectionDot').className = `w-2 h-2 rounded-full ${state.isConnected ? 'bg-green-500' : 'bg-red-500'}`;
+      document.getElementById('connectionText').textContent = state.isConnected ? 'Connected' : 'Disconnected';
+    }
+
+    function updateAlertButton() {
+      const activeAlerts = state.alerts.filter(a => !a.acknowledged).length;
+      const btn = document.getElementById('alertsBtn');
+      btn.innerHTML = `<span>🚨</span><span class="text-sm font-medium">${activeAlerts > 0 ? `${activeAlerts} Alert${activeAlerts > 1 ? 's' : ''}` : 'Alerts'}</span>`;
+      btn.className = `flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors ${activeAlerts > 0 ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30' : 'bg-dark-elevated text-dark-muted hover:bg-dark-border'}`;
+    }
+
+    function showServiceDetail(service) {
+      const panel = document.getElementById('detailPanel');
+      const statusColor = statusColors[service.status];
+      const icon = serviceIcons[service.type] || '⚙️';
+
+      panel.innerHTML = `
+        <div class="p-4 border-b border-dark-border" style="background-color: ${service.color || statusColor}15">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">${icon}</span>
+              <div>
+                <h2 class="text-lg font-semibold">${service.name}</h2>
+                <span class="text-sm text-dark-muted capitalize">${service.type}</span>
+              </div>
+            </div>
+            <button onclick="hideDetailPanel()" class="p-2 hover:bg-dark-elevated rounded-lg">✕</button>
+          </div>
+          <div class="mt-3 flex items-center gap-2">
+            <div class="px-2.5 py-1 rounded-full text-xs font-medium flex items-center gap-1.5" style="background-color: ${statusColor}20; color: ${statusColor}">
+              <div class="w-2 h-2 rounded-full" style="background-color: ${statusColor}"></div>
+              ${service.status.charAt(0).toUpperCase() + service.status.slice(1)}
+            </div>
+          </div>
+        </div>
+        <div class="p-4 grid grid-cols-2 gap-3">
+          <div class="bg-dark-elevated rounded-lg p-3"><div class="text-xs text-dark-muted mb-1">Response Time</div><div class="text-lg font-semibold font-mono ${service.metrics.responseTime > 500 ? 'text-red-400' : service.metrics.responseTime > 200 ? 'text-amber-400' : 'text-green-400'}">${formatResponseTime(service.metrics.responseTime)}</div></div>
+          <div class="bg-dark-elevated rounded-lg p-3"><div class="text-xs text-dark-muted mb-1">Error Rate</div><div class="text-lg font-semibold font-mono ${service.metrics.errorRate > 5 ? 'text-red-400' : service.metrics.errorRate > 1 ? 'text-amber-400' : 'text-green-400'}">${formatErrorRate(service.metrics.errorRate)}</div></div>
+          <div class="bg-dark-elevated rounded-lg p-3"><div class="text-xs text-dark-muted mb-1">Uptime</div><div class="text-lg font-semibold font-mono text-green-400">${service.metrics.uptime.toFixed(1)}%</div></div>
+          <div class="bg-dark-elevated rounded-lg p-3"><div class="text-xs text-dark-muted mb-1">Port</div><div class="text-lg font-semibold font-mono">:${service.port}</div></div>
+        </div>
+        <div class="px-4 pb-4">
+          <h3 class="text-sm font-medium text-dark-muted mb-2">Connection</h3>
+          <div class="bg-dark-elevated rounded-lg p-3 space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-dark-muted">Host</span><span class="font-mono">${service.host}</span></div>
+            <div class="flex justify-between"><span class="text-dark-muted">Port</span><span class="font-mono">${service.port}</span></div>
+            <div class="flex justify-between"><span class="text-dark-muted">Protocol</span><span class="font-mono">${service.protocol.toUpperCase()}</span></div>
+          </div>
+        </div>
+      `;
+
+      panel.style.transform = 'translateX(0)';
+    }
+
+    function hideDetailPanel() {
+      document.getElementById('detailPanel').style.transform = 'translateX(100%)';
+    }
+
+    function showAlertPanel() {
+      const panel = document.getElementById('alertPanel');
+      const activeAlerts = state.alerts.filter(a => !a.acknowledged);
+      const criticalCount = activeAlerts.filter(a => a.severity === 'critical').length;
+      const warningCount = activeAlerts.filter(a => a.severity === 'warning').length;
+
+      let alertsHtml = '';
+      if (state.alerts.length === 0) {
+        alertsHtml = '<div class="text-center py-12"><div class="text-4xl mb-3">✅</div><p class="text-dark-muted">All systems operational</p></div>';
+      } else {
+        state.alerts.forEach(alert => {
+          const colors = alert.severity === 'critical' ? { bg: 'bg-red-500/10', icon: '🔴', text: 'text-red-400' } : { bg: 'bg-amber-500/10', icon: '🟡', text: 'text-amber-400' };
+          alertsHtml += `
+            <div class="${colors.bg} rounded-lg p-3 ${alert.acknowledged ? 'opacity-60' : ''}">
+              <div class="flex items-start gap-3">
+                <span class="text-lg">${colors.icon}</span>
+                <div class="flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="font-medium">${alert.serviceName}</span>
+                    <span class="text-xs px-1.5 py-0.5 rounded ${colors.bg} ${colors.text}">${alert.severity}</span>
+                  </div>
+                  <p class="text-sm text-dark-muted mt-1">${alert.message}</p>
+                  <div class="flex items-center justify-between mt-2">
+                    <span class="text-xs text-dark-muted">${new Date(alert.timestamp).toLocaleTimeString()}</span>
+                    ${!alert.acknowledged ? `<button onclick="acknowledgeAlert('${alert.id}')" class="text-xs text-blue-400 hover:text-blue-300">Acknowledge</button>` : '<span class="text-xs text-dark-muted">Acknowledged</span>'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      panel.innerHTML = `
+        <div class="p-4 border-b border-dark-border flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-semibold flex items-center gap-2">🚨 Alerts ${state.alerts.length > 0 ? `<span class="px-2 py-0.5 bg-red-500/20 text-red-400 rounded-full text-xs">${state.alerts.length}</span>` : ''}</h2>
+            <div class="flex gap-3 mt-1 text-xs">
+              ${criticalCount > 0 ? `<span class="text-red-400">${criticalCount} critical</span>` : ''}
+              ${warningCount > 0 ? `<span class="text-amber-400">${warningCount} warning</span>` : ''}
+            </div>
+          </div>
+          <button onclick="hideAlertPanel()" class="p-2 hover:bg-dark-elevated rounded-lg">✕</button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-3">${alertsHtml}</div>
+      `;
+
+      panel.style.transform = 'translateX(0)';
+    }
+
+    function hideAlertPanel() {
+      document.getElementById('alertPanel').style.transform = 'translateX(100%)';
+    }
+
+    async function acknowledgeAlert(alertId) {
+      try {
+        await fetch(`/api/alerts/${alertId}/acknowledge`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ by: 'user' }),
+        });
+        const alert = state.alerts.find(a => a.id === alertId);
+        if (alert) alert.acknowledged = true;
+        showAlertPanel();
+        updateAlertButton();
+      } catch (error) {
+        console.error('Failed to acknowledge:', error);
+      }
+    }
+
+    // Clock
+    setInterval(() => {
+      document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', { hour12: false });
+    }, 1000);
+
+    // Event listeners
+    document.getElementById('alertsBtn').addEventListener('click', showAlertPanel);
+    document.getElementById('canvas').addEventListener('click', (e) => {
+      if (e.target.id === 'canvas' || e.target.id === 'relationsSvg') {
+        hideDetailPanel();
+      }
+    });
+
+    // Start
+    connect();
+  </script>
+</body>
+</html>
