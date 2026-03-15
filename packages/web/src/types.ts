@@ -12,7 +12,9 @@ export type ServiceType =
   | 'external'
   | 'frontend'
   | 'worker'
-  | 'proxy';
+  | 'proxy'
+  | 'loadbalancer'
+  | 'gateway';
 
 export type RelationType =
   | 'http'
@@ -129,6 +131,8 @@ export function getServiceIcon(type: ServiceType): string {
     frontend: '🖥️',
     worker: '👷',
     proxy: '🔀',
+    loadbalancer: '⚖️',
+    gateway: '🚪',
   };
   return icons[type] || '⚙️';
 }
@@ -168,4 +172,80 @@ export function formatErrorRate(rate: number): string {
   if (rate < 0.01) return '0%';
   if (rate < 1) return `${rate.toFixed(2)}%`;
   return `${rate.toFixed(1)}%`;
+}
+
+// ============================================
+// Cloudflare Gateway Types
+// ============================================
+
+export interface CloudflareZone {
+  id: string;
+  name: string;
+  status: 'active' | 'pending' | 'initializing' | 'moved' | 'deleted' | 'deactivated';
+  paused: boolean;
+  plan: { name: string; price: number; currency: string };
+  nameServers: string[];
+  originalNameServers: string[];
+  createdOn: string;
+  modifiedOn: string;
+  dnsRecordCount?: number;
+  sslStatus?: string;
+}
+
+export type DnsRecordType = 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'NS' | 'SRV' | 'CAA' | 'PTR';
+
+export interface CloudflareDnsRecord {
+  id: string;
+  zoneId: string;
+  type: DnsRecordType;
+  name: string;
+  content: string;
+  proxied: boolean;
+  ttl: number;
+  priority?: number;
+  comment?: string;
+  createdOn: string;
+  modifiedOn: string;
+}
+
+export interface CloudflareDnsRecordInput {
+  type: DnsRecordType;
+  name: string;
+  content: string;
+  proxied?: boolean;
+  ttl?: number;
+  priority?: number;
+  comment?: string;
+}
+
+export type SslMode = 'off' | 'flexible' | 'full' | 'strict';
+
+export interface CloudflareSslSettings {
+  zoneId: string;
+  zoneName: string;
+  mode: SslMode;
+  certificateStatus: 'active' | 'pending' | 'expired' | 'none';
+  edgeCertificates: CloudflareEdgeCertificate[];
+  originCertificates: CloudflareOriginCertificate[];
+}
+
+export interface CloudflareEdgeCertificate {
+  id: string;
+  hosts: string[];
+  issuer: string;
+  status: 'active' | 'pending_validation' | 'expired';
+  expiresOn: string;
+  type: 'universal' | 'advanced';
+}
+
+export interface CloudflareOriginCertificate {
+  id: string;
+  hosts: string[];
+  expiresOn: string;
+  requestType: 'origin-rsa' | 'origin-ecc';
+}
+
+export interface GatewayData {
+  isLive: boolean;
+  zones: CloudflareZone[];
 }

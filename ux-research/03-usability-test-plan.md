@@ -1,4 +1,4 @@
-# System Visualizer v2 - Usability Test Plan
+# VOPRA v2 - Usability Test Plan
 
 > Comprehensive testing framework for validating key user flows
 > Last updated: January 2026
@@ -9,7 +9,7 @@
 
 | Attribute | Details |
 |-----------|---------|
-| **Product** | System Visualizer v2 |
+| **Product** | VOPRA v2 |
 | **Version** | 2.0.0 (pre-launch) |
 | **Test Type** | Moderated Remote Usability Testing |
 | **Duration** | 45-60 minutes per session |
@@ -27,7 +27,7 @@
 |---|------------|-------------------|------------------|
 | RQ1 | "Is the UI understandable?" | Can users identify service dependencies within 30 seconds of seeing the dashboard? | >85% can identify 3+ dependencies |
 | RQ2 | "Can users navigate?" | Can users find a specific service and view its details in under 60 seconds? | >90% success, avg <45 sec |
-| RQ3 | "Is the value clear?" | Can users explain what System Visualizer does after 5 minutes of exploration? | >80% accurate description |
+| RQ3 | "Is the value clear?" | Can users explain what VOPRA does after 5 minutes of exploration? | >80% accurate description |
 | RQ4 | "Can they diagnose issues?" | Given an incident scenario, can users identify the root cause within 3 minutes? | >75% identify correct service |
 | RQ5 | "Is onboarding smooth?" | Can first-time users complete setup without documentation? | >70% complete independently |
 
@@ -82,7 +82,7 @@
 
 | Component | Details |
 |-----------|---------|
-| **System Visualizer** | v2.0.0 running on test server |
+| **VOPRA** | v2.0.0 running on test server |
 | **Demo Data** | 15 services, 20 relationships, simulated metrics |
 | **Simulated Incident** | Payment Service degraded → PostgreSQL root cause |
 | **Browser** | Chrome latest (provided) |

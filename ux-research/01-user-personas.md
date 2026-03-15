@@ -1,4 +1,4 @@
-# System Visualizer v2 - User Personas
+# VOPRA v2 - User Personas
 
 > Generated using data-driven persona methodology
 > Last updated: January 2026
@@ -111,10 +111,10 @@
 #### 📖 Scenarios
 
 **Scenario 1: Incident Response (High-stress)**
-> It's 3 AM. PagerDuty fires. "Checkout API latency > 2s". Sam grabs laptop, opens System Visualizer. Immediately sees Checkout → Payment Gateway is red. Payment Gateway → External PSP shows 5xx errors. External PSP is the root cause. Sam checks their status page - confirmed outage. Posts update in Slack, enables fallback payment method, goes back to sleep. Total time: 4 minutes.
+> It's 3 AM. PagerDuty fires. "Checkout API latency > 2s". Sam grabs laptop, opens VOPRA. Immediately sees Checkout → Payment Gateway is red. Payment Gateway → External PSP shows 5xx errors. External PSP is the root cause. Sam checks their status page - confirmed outage. Posts update in Slack, enables fallback payment method, goes back to sleep. Total time: 4 minutes.
 
 **Scenario 2: Onboarding New Engineer**
-> Junior SRE joins. Instead of spending 2 weeks reading outdated Confluence docs, Sam shares System Visualizer link. "This is our architecture. Click any service to see what it talks to. The lines show the relationships. Green = healthy." New engineer is productive in 2 days.
+> Junior SRE joins. Instead of spending 2 weeks reading outdated Confluence docs, Sam shares VOPRA link. "This is our architecture. Click any service to see what it talks to. The lines show the relationships. Green = healthy." New engineer is productive in 2 days.
 
 **Scenario 3: Post-Mortem Analysis**
 > After an incident, Sam exports the timeline view showing exactly when each service degraded. "At 14:23, Redis cache hit 95% memory. At 14:24, User Service latency spiked. At 14:25, API Gateway started returning 503s." Clear, visual, shareable.
@@ -128,7 +128,7 @@
 | Needs instant understanding | → Default to "status overview" mode, not cluttered dashboards |
 | Skeptical of new tools | → Zero-config demo mode, works in 30 seconds |
 | Values reliability | → Must handle 100+ services without lag |
-| Prefers CLI | → Provide `systemviz` CLI alongside web UI |
+| Prefers CLI | → Provide `vopra` CLI alongside web UI |
 | Alert fatigue concern | → Smart alerting with deduplication, not just thresholds |
 | Cost-conscious | → Transparent pricing, generous free tier |
 
@@ -238,10 +238,10 @@
 #### 📖 Scenarios
 
 **Scenario 1: Platform Integration**
-> Maya is building the company's internal developer portal using Backstage. She needs a "system health" widget. System Visualizer provides an embeddable React component. She adds it in 10 lines of code. Developers can now see service topology directly in the portal.
+> Maya is building the company's internal developer portal using Backstage. She needs a "system health" widget. VOPRA provides an embeddable React component. She adds it in 10 lines of code. Developers can now see service topology directly in the portal.
 
 **Scenario 2: Service Discovery**
-> A new team is launching a service. Maya points them to System Visualizer: "Register your service in the config file, and it auto-discovers your dependencies. You'll show up on the map automatically." No manual documentation needed.
+> A new team is launching a service. Maya points them to VOPRA: "Register your service in the config file, and it auto-discovers your dependencies. You'll show up on the map automatically." No manual documentation needed.
 
 **Scenario 3: Demonstrating Value**
 > Quarterly review. Maya shows leadership: "Here's our system topology. Click any service to see health, ownership, and dependencies. This replaced 3 separate tools and saved $40K/year." Leadership is impressed.
@@ -350,13 +350,13 @@
 #### 📖 Scenarios
 
 **Scenario 1: Pre-Deploy Check**
-> Dev is about to deploy a change to User Service. Opens System Visualizer, clicks User Service, sees "Depended on by: API Gateway, Order Service, Auth Service". Realizes the change affects authentication. Adds extra testing before deploying.
+> Dev is about to deploy a change to User Service. Opens VOPRA, clicks User Service, sees "Depended on by: API Gateway, Order Service, Auth Service". Realizes the change affects authentication. Adds extra testing before deploying.
 
 **Scenario 2: Debugging**
-> Dev's API is slow. Opens System Visualizer. User Service shows 45ms response time, but the line to PostgreSQL shows 380ms. Database is the bottleneck. Dev adds query optimization without bugging the DBA.
+> Dev's API is slow. Opens VOPRA. User Service shows 45ms response time, but the line to PostgreSQL shows 380ms. Database is the bottleneck. Dev adds query optimization without bugging the DBA.
 
 **Scenario 3: Onboarding**
-> New developer joins. Spends 10 minutes on System Visualizer instead of 2 hours reading outdated wiki. "Oh, so the checkout flow goes: API Gateway → Order Service → Payment → PostgreSQL → RabbitMQ. Got it."
+> New developer joins. Spends 10 minutes on VOPRA instead of 2 hours reading outdated wiki. "Oh, so the checkout flow goes: API Gateway → Order Service → Payment → PostgreSQL → RabbitMQ. Got it."
 
 ---
 
@@ -455,13 +455,13 @@
 #### 📖 Scenarios
 
 **Scenario 1: Architecture Review**
-> Omar is evaluating whether to split the monolithic Order Service. Opens System Visualizer, sees Order Service has 12 dependencies and 8 dependents. Exports the diagram to an ADR. "Based on this coupling analysis, I recommend extracting Payment first."
+> Omar is evaluating whether to split the monolithic Order Service. Opens VOPRA, sees Order Service has 12 dependencies and 8 dependents. Exports the diagram to an ADR. "Based on this coupling analysis, I recommend extracting Payment first."
 
 **Scenario 2: Migration Planning**
-> Company is moving from PostgreSQL to CockroachDB for some services. Omar uses System Visualizer to identify all services with database dependencies. Creates a migration sequence based on the dependency graph.
+> Company is moving from PostgreSQL to CockroachDB for some services. Omar uses VOPRA to identify all services with database dependencies. Creates a migration sequence based on the dependency graph.
 
 **Scenario 3: Executive Presentation**
-> CTO asks "What does our architecture look like?" Omar exports a clean SVG from System Visualizer, grouped by domain. Adds to slide deck. No more manually drawing boxes in Lucidchart.
+> CTO asks "What does our architecture look like?" Omar exports a clean SVG from VOPRA, grouped by domain. Adds to slide deck. No more manually drawing boxes in Lucidchart.
 
 ---
 

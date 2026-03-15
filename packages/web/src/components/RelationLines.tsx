@@ -115,27 +115,6 @@ export const RelationLines: React.FC<RelationLinesProps> = ({
       className="absolute inset-0 pointer-events-none"
       style={{ width: '100%', height: '100%' }}
     >
-      <defs>
-        {/* Arrow markers */}
-        {relations.map((rel) => {
-          const color = rel.color || getRelationColor(rel.type);
-          return (
-            <marker
-              key={`marker-${rel.id}`}
-              id={`arrow-${rel.id}`}
-              markerWidth="10"
-              markerHeight="10"
-              refX="9"
-              refY="3"
-              orient="auto"
-              markerUnits="strokeWidth"
-            >
-              <path d="M0,0 L0,6 L9,3 z" fill={color} />
-            </marker>
-          );
-        })}
-      </defs>
-
       {relations.map((relation) => {
         const fromService = serviceMap.get(relation.from);
         const toService = serviceMap.get(relation.to);
@@ -167,10 +146,12 @@ export const RelationLines: React.FC<RelationLinesProps> = ({
               fill="none"
               stroke={color}
               strokeWidth="2"
-              markerEnd={`url(#arrow-${relation.id})`}
               className={animate ? 'relation-line' : ''}
               opacity="0.8"
             />
+
+            {/* Arrowhead */}
+            {generateArrow(connection.to, connection.from, color)}
 
             {/* Label */}
             {showLabels && (

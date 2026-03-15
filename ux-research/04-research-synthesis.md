@@ -1,4 +1,4 @@
-# System Visualizer v2 - Research Synthesis
+# VOPRA v2 - Research Synthesis
 
 > Actionable insights from persona research, journey mapping, and competitive analysis
 > Last updated: January 2026

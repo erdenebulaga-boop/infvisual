@@ -1,13 +1,14 @@
 import React from 'react';
 import { Alert } from '../types';
+import { SidePanel } from './SidePanel';
 
-interface AlertPanelProps {
+interface SidePanelAlertsProps {
   alerts: Alert[];
   onAcknowledge: (alertId: string) => void;
   onClose: () => void;
 }
 
-export const AlertPanel: React.FC<AlertPanelProps> = ({
+export const SidePanelAlerts: React.FC<SidePanelAlertsProps> = ({
   alerts,
   onAcknowledge,
   onClose,
@@ -24,7 +25,7 @@ export const AlertPanel: React.FC<AlertPanelProps> = ({
   const warningCount = alerts.filter((a) => a.severity === 'warning').length;
 
   return (
-    <div className="fixed right-0 top-0 h-full w-96 bg-dark-card border-l border-dark-border shadow-2xl z-50 overflow-hidden flex flex-col">
+    <SidePanel onClose={onClose}>
       {/* Header */}
       <div className="p-4 border-b border-dark-border flex items-center justify-between">
         <div>
@@ -73,7 +74,7 @@ export const AlertPanel: React.FC<AlertPanelProps> = ({
           ))
         )}
       </div>
-    </div>
+    </SidePanel>
   );
 };
 

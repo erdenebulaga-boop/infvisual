@@ -1,5 +1,5 @@
 // ============================================
-// Observer - Main orchestrator for health checking
+// VOPRA Observer - Main orchestrator for health checking
 // ============================================
 
 import { EventEmitter } from 'events';
@@ -13,7 +13,7 @@ import {
   DEFAULT_OBSERVER_CONFIG,
   getStatusFromMetrics,
   generateId,
-} from '@system-visualizer/shared';
+} from '@vopra/shared';
 import { HealthChecker } from './health-checker.js';
 import { DockerDiscovery } from './discovery/docker.js';
 import { PortScanner } from './discovery/port-scanner.js';

@@ -30,6 +30,11 @@ export const ServiceNode: React.FC<ServiceNodeProps> = ({
       e.preventDefault();
       e.stopPropagation();
 
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let hasDragged = false;
+      const DRAG_THRESHOLD = 5;
+
       const rect = nodeRef.current?.getBoundingClientRect();
       if (rect) {
         dragOffset.current = {
@@ -38,15 +43,21 @@ export const ServiceNode: React.FC<ServiceNodeProps> = ({
         };
       }
 
-      setIsDragging(true);
-
       const handleMouseMove = (e: MouseEvent) => {
+        if (!hasDragged) {
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dx) < DRAG_THRESHOLD && Math.abs(dy) < DRAG_THRESHOLD) return;
+          hasDragged = true;
+          setIsDragging(true);
+        }
+
         const canvas = document.getElementById('canvas');
         if (!canvas) return;
 
         const canvasRect = canvas.getBoundingClientRect();
-        const x = e.clientX - canvasRect.left - dragOffset.current.x;
-        const y = e.clientY - canvasRect.top - dragOffset.current.y;
+        const x = e.clientX - canvasRect.left + canvas.scrollLeft - dragOffset.current.x;
+        const y = e.clientY - canvasRect.top + canvas.scrollTop - dragOffset.current.y;
 
         // Snap to grid (20px)
         const snappedX = Math.round(x / 20) * 20;
@@ -67,13 +78,12 @@ export const ServiceNode: React.FC<ServiceNodeProps> = ({
     [service.id, onPositionChange]
   );
 
-  const handleClick = useCallback(
+  const handleDoubleClick = useCallback(
     (e: React.MouseEvent) => {
-      if (!isDragging) {
-        onSelect(service.id);
-      }
+      e.stopPropagation();
+      onSelect(service.id);
     },
-    [isDragging, service.id, onSelect]
+    [service.id, onSelect]
   );
 
   const statusColor = getStatusColor(service.status);
@@ -83,10 +93,10 @@ export const ServiceNode: React.FC<ServiceNodeProps> = ({
     <div
       ref={nodeRef}
       className={`
-        service-node absolute cursor-grab select-none
+        service-node absolute select-none
         bg-dark-card border-2 rounded-lg shadow-lg
-        min-w-[180px] transition-all duration-150
-        ${isDragging ? 'dragging cursor-grabbing shadow-2xl scale-105' : ''}
+        min-w-[180px]
+        ${isDragging ? 'dragging shadow-2xl scale-105' : 'transition-shadow transition-transform duration-150'}
         ${isSelected ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-dark-bg' : ''}
         status-${service.status}
       `}
@@ -96,13 +106,13 @@ export const ServiceNode: React.FC<ServiceNodeProps> = ({
         borderColor: statusColor,
         zIndex: isDragging ? 100 : isSelected ? 50 : 1,
       }}
-      onMouseDown={handleMouseDown}
-      onClick={handleClick}
+      onDoubleClick={handleDoubleClick}
     >
-      {/* Header */}
+      {/* Header - drag handle */}
       <div
-        className="px-3 py-2 rounded-t-md flex items-center gap-2"
+        className={`px-3 py-2 rounded-t-md flex items-center gap-2 ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         style={{ backgroundColor: `${service.color || statusColor}20` }}
+        onMouseDown={handleMouseDown}
       >
         <span className="text-lg">{icon}</span>
         <span className="font-semibold text-sm text-dark-text truncate">
@@ -157,10 +167,12 @@ export const ServiceNode: React.FC<ServiceNodeProps> = ({
         )}
       </div>
 
-      {/* Port indicator */}
+      {/* Port / info indicator */}
       <div className="px-3 py-1 border-t border-dark-border">
         <span className="text-xs text-dark-muted font-mono">
-          :{service.port}
+          {service.type === 'gateway' && service.description
+            ? service.description
+            : `:${service.port}`}
         </span>
       </div>
     </div>

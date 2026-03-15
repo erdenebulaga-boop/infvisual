@@ -1,7 +1,7 @@
 {
-  "name": "@system-visualizer/shared",
+  "name": "@vopra/shared",
   "version": "2.0.0",
-  "description": "Shared types and utilities for System Visualizer",
+  "description": "Shared types and utilities for VOPRA",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {

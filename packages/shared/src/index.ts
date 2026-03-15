@@ -1,5 +1,5 @@
 // ============================================
-// System Visualizer v2 - Shared Types
+// VOPRA - Visual DevOps Infrastructure - Shared Types
 // dbdiagram.io-style + Grafana-like monitoring
 // ============================================
 
@@ -10,16 +10,18 @@
 export type ServiceStatus = 'healthy' | 'warning' | 'critical' | 'unknown' | 'offline';
 
 export type ServiceType =
-  | 'api'        // API Gateway, REST endpoints
-  | 'service'    // Backend microservice
-  | 'database'   // PostgreSQL, MySQL, MongoDB
-  | 'cache'      // Redis, Memcached
-  | 'queue'      // RabbitMQ, Kafka
-  | 'storage'    // S3, MinIO
-  | 'external'   // Third-party APIs
-  | 'frontend'   // Web apps, SPAs
-  | 'worker'     // Background workers
-  | 'proxy';     // Nginx, HAProxy
+  | 'api'            // API Gateway, REST endpoints
+  | 'service'        // Backend microservice
+  | 'database'       // PostgreSQL, MySQL, MongoDB
+  | 'cache'          // Redis, Memcached
+  | 'queue'          // RabbitMQ, Kafka
+  | 'storage'        // S3, MinIO
+  | 'external'       // Third-party APIs
+  | 'frontend'       // Web apps, SPAs
+  | 'worker'         // Background workers
+  | 'proxy'          // Nginx, HAProxy
+  | 'loadbalancer'   // Load balancers
+  | 'gateway';       // API gateways
 
 export type ProtocolType = 'http' | 'https' | 'tcp' | 'grpc' | 'ws' | 'wss' | 'amqp' | 'redis' | 'postgres' | 'mysql' | 'mongodb';
 
@@ -81,14 +83,16 @@ export interface ServiceMetrics {
 // ============================================
 
 export type RelationType =
-  | 'http'       // HTTP/REST calls
-  | 'grpc'       // gRPC calls
-  | 'tcp'        // Raw TCP
-  | 'database'   // DB connection
-  | 'cache'      // Cache read/write
-  | 'queue'      // Message queue
-  | 'event'      // Event-driven
-  | 'websocket'; // WebSocket
+  | 'http'         // HTTP/REST calls
+  | 'grpc'         // gRPC calls
+  | 'tcp'          // Raw TCP
+  | 'database'     // DB connection
+  | 'cache'        // Cache read/write
+  | 'queue'        // Message queue
+  | 'event'        // Event-driven
+  | 'websocket'    // WebSocket
+  | 'file'         // File-based communication
+  | 'dependency';  // Service dependency
 
 export interface ServiceRelation {
   id: string;
@@ -393,6 +397,8 @@ export function getServiceIcon(type: ServiceType): string {
     frontend: '🖥️',
     worker: '👷',
     proxy: '🔀',
+    loadbalancer: '⚖️',
+    gateway: '🚪',
   };
   return icons[type] || '⚙️';
 }
@@ -418,6 +424,8 @@ export function getRelationColor(type: RelationType): string {
     queue: '#22c55e',     // green
     event: '#ec4899',     // pink
     websocket: '#06b6d4', // cyan
+    file: '#a855f7',      // violet
+    dependency: '#64748b', // slate
   };
   return colors[type];
 }
@@ -437,3 +445,17 @@ export function formatErrorRate(rate: number): string {
 export function generateId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 9)}`;
 }
+
+// ============================================
+// RE-EXPORT SEEDS
+// ============================================
+
+export { SEEDS, SEED_NAMES } from './seeds.js';
+export type { SeedData } from './seeds.js';
+
+// Cloudflare Gateway
+export * from './cloudflare-types.js';
+export { CloudflareClient } from './cloudflare-client.js';
+export { GatewayService } from './gateway-service.js';
+export { registerGatewayRoutes } from './gateway-routes.js';
+export { getDemoZones, getDemoDnsRecords, getDemoSslSettings } from './cloudflare-demo.js';

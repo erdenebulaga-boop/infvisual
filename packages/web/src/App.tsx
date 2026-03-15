@@ -3,8 +3,9 @@ import { useWebSocket } from './hooks/useWebSocket';
 import { Header } from './components/Header';
 import { ServiceNode } from './components/ServiceNode';
 import { RelationLines } from './components/RelationLines';
-import { ServiceDetail } from './components/ServiceDetail';
-import { AlertPanel } from './components/AlertPanel';
+import { SidePanelService } from './components/ServiceDetail';
+import { SidePanelGateway } from './components/GatewayPanel';
+import { SidePanelAlerts } from './components/AlertPanel';
 import {
   ServiceNode as ServiceNodeType,
   ServiceRelation,
@@ -21,6 +22,13 @@ interface AppState {
   config: DashboardConfig | null;
 }
 
+// Only one side panel open at a time
+type SidePanelState =
+  | { type: 'none' }
+  | { type: 'service'; serviceId: string }
+  | { type: 'gateway'; serviceId: string }
+  | { type: 'alerts' };
+
 function App() {
   const [state, setState] = useState<AppState>({
     services: [],
@@ -29,8 +37,7 @@ function App() {
     alerts: [],
     config: null,
   });
-  const [selectedService, setSelectedService] = useState<string | null>(null);
-  const [showAlerts, setShowAlerts] = useState(false);
+  const [sidePanel, setSidePanel] = useState<SidePanelState>({ type: 'none' });
 
   const { isConnected, lastMessage, sendMessage } = useWebSocket();
 
@@ -83,10 +90,26 @@ function App() {
     }
   }, [lastMessage]);
 
+  const closeSidePanel = useCallback(() => {
+    setSidePanel({ type: 'none' });
+  }, []);
+
+  const openServicePanel = useCallback((serviceId: string) => {
+    const service = state.services.find((s) => s.id === serviceId);
+    if (service?.type === 'gateway') {
+      setSidePanel({ type: 'gateway', serviceId });
+    } else {
+      setSidePanel({ type: 'service', serviceId });
+    }
+  }, [state.services]);
+
+  const openAlertsPanel = useCallback(() => {
+    setSidePanel({ type: 'alerts' });
+  }, []);
+
   // Handle service position change (drag)
   const handlePositionChange = useCallback(
     (id: string, position: { x: number; y: number }) => {
-      // Update local state immediately for smooth drag
       setState((prev) => ({
         ...prev,
         services: prev.services.map((s) =>
@@ -94,7 +117,6 @@ function App() {
         ),
       }));
 
-      // Send update to server
       sendMessage({
         type: 'position_update',
         timestamp: Date.now(),
@@ -127,9 +149,13 @@ function App() {
     []
   );
 
-  const selectedServiceData = state.services.find(
-    (s) => s.id === selectedService
-  );
+  const selectedServiceId = sidePanel.type === 'service' || sidePanel.type === 'gateway'
+    ? sidePanel.serviceId
+    : null;
+
+  const selectedServiceData = selectedServiceId
+    ? state.services.find((s) => s.id === selectedServiceId)
+    : null;
 
   const activeAlerts = state.alerts.filter((a) => !a.acknowledged);
 
@@ -140,7 +166,7 @@ function App() {
         services={state.services}
         alerts={state.alerts}
         isConnected={isConnected}
-        onAlertsClick={() => setShowAlerts(true)}
+        onAlertsClick={openAlertsPanel}
       />
 
       {/* Main canvas */}
@@ -148,7 +174,6 @@ function App() {
         <div
           id="canvas"
           className="canvas absolute inset-0 overflow-auto"
-          onClick={() => setSelectedService(null)}
         >
           {/* Relation lines (SVG layer) */}
           <RelationLines
@@ -163,8 +188,8 @@ function App() {
             <ServiceNode
               key={service.id}
               service={service}
-              isSelected={selectedService === service.id}
-              onSelect={setSelectedService}
+              isSelected={selectedServiceId === service.id}
+              onSelect={openServicePanel}
               onPositionChange={handlePositionChange}
             />
           ))}
@@ -189,27 +214,33 @@ function App() {
         </div>
       </div>
 
-      {/* Service detail panel */}
-      {selectedServiceData && (
-        <ServiceDetail
+      {/* Side panels — only one at a time */}
+      {sidePanel.type === 'gateway' && selectedServiceData && (
+        <SidePanelGateway
           service={selectedServiceData}
-          onClose={() => setSelectedService(null)}
+          onClose={closeSidePanel}
         />
       )}
 
-      {/* Alert panel */}
-      {showAlerts && (
-        <AlertPanel
+      {sidePanel.type === 'service' && selectedServiceData && (
+        <SidePanelService
+          service={selectedServiceData}
+          onClose={closeSidePanel}
+        />
+      )}
+
+      {sidePanel.type === 'alerts' && (
+        <SidePanelAlerts
           alerts={state.alerts}
           onAcknowledge={handleAcknowledge}
-          onClose={() => setShowAlerts(false)}
+          onClose={closeSidePanel}
         />
       )}
 
-      {/* Alert indicator (when panel is closed) */}
-      {!showAlerts && activeAlerts.length > 0 && (
+      {/* Alert indicator (when alert panel is closed) */}
+      {sidePanel.type !== 'alerts' && activeAlerts.length > 0 && (
         <button
-          onClick={() => setShowAlerts(true)}
+          onClick={openAlertsPanel}
           className="fixed bottom-4 right-4 bg-red-500 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 animate-pulse z-40"
         >
           <span>🚨</span>

@@ -26,10 +26,10 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="text-2xl">🔍</div>
         <div>
           <h1 className="text-lg font-semibold text-dark-text">
-            System Visualizer
+            VOPRA
           </h1>
           <p className="text-xs text-dark-muted">
-            dbdiagram-style Monitoring
+            Visual DevOps Infrastructure
           </p>
         </div>
       </div>

@@ -1,4 +1,4 @@
-# System Visualizer v2 - User Journey Maps
+# VOPRA v2 - User Journey Maps
 
 > Mapping end-to-end user experiences across key scenarios
 > Last updated: January 2026
@@ -40,7 +40,7 @@
 | **Emotions** | 😰 Anxiety (4/5), Urgency (5/5) |
 | **Current Tools** | PagerDuty, Slack |
 | **Pain Points** | • Alert lacks context - just "latency > 2s"<br>• No quick link to relevant dashboard<br>• Multiple alerts for same issue (fatigue) |
-| **Opportunities** | 🎯 **Deep-link from alert → System Visualizer with affected service pre-selected** |
+| **Opportunities** | 🎯 **Deep-link from alert → VOPRA with affected service pre-selected** |
 
 ---
 
@@ -63,7 +63,7 @@
 | Layer | Details |
 |-------|---------|
 | **Actions** | • Identify affected service(s)<br>• Trace dependency chain<br>• Check upstream/downstream impact<br>• Find root cause vs symptom |
-| **Touchpoints** | Grafana, Jaeger/Zipkin, Logs (Kibana), System Visualizer |
+| **Touchpoints** | Grafana, Jaeger/Zipkin, Logs (Kibana), VOPRA |
 | **Thoughts** | "The API is slow, but why? Is it the database? Cache? External service?" |
 | **Emotions** | 😓 Stress (4/5), Determination (4/5) |
 | **Current Tools** | Multiple tools, context switching |
@@ -77,7 +77,7 @@
 | Layer | Details |
 |-------|---------|
 | **Actions** | • Apply fix (restart, rollback, failover)<br>• Verify fix worked<br>• Monitor for recurrence<br>• Update stakeholders |
-| **Touchpoints** | Kubernetes, ArgoCD, Slack, System Visualizer |
+| **Touchpoints** | Kubernetes, ArgoCD, Slack, VOPRA |
 | **Thoughts** | "Will this fix break something else? Is the system recovering?" |
 | **Emotions** | 😅 Relief (if working), 😰 Anxiety (if not) |
 | **Current Tools** | kubectl, ArgoCD, Slack |
@@ -140,7 +140,7 @@ Legend: ● Stress/Anxiety levels
 | Element | Definition |
 |---------|------------|
 | **Persona** | Maya the Platform Engineer |
-| **Goal** | Evaluate and integrate System Visualizer into internal platform |
+| **Goal** | Evaluate and integrate VOPRA into internal platform |
 | **Trigger** | Need for standardized observability |
 | **Success Criteria** | Integrated into developer portal, adopted by 3+ teams |
 | **Timeframe** | 2-4 weeks |
@@ -278,8 +278,8 @@ Legend: ● Stress/Anxiety levels
 
 | Layer | Details |
 |-------|---------|
-| **Actions** | • Open System Visualizer<br>• Find relevant services<br>• Click around to understand connections<br>• Compare to what they read |
-| **Touchpoints** | System Visualizer |
+| **Actions** | • Open VOPRA<br>• Find relevant services<br>• Click around to understand connections<br>• Compare to what they read |
+| **Touchpoints** | VOPRA |
 | **Thoughts** | "Oh, so User Service talks to both Postgres AND Redis. That makes sense now." |
 | **Emotions** | 💡 Curious (4/5), Relieved (3/5) |
 | **Pain Points** | • UI might be overwhelming at first<br>• Not sure which services are relevant<br>• Too much information |
@@ -292,7 +292,7 @@ Legend: ● Stress/Anxiety levels
 | Layer | Details |
 |-------|---------|
 | **Actions** | • Map feature to services<br>• Identify what they'll touch<br>• Note dependencies to test<br>• Feel confident |
-| **Touchpoints** | System Visualizer, IDE |
+| **Touchpoints** | VOPRA, IDE |
 | **Thoughts** | "If I change User Service, it affects Auth and Order. I need to test those flows." |
 | **Emotions** | 😌 Confident (4/5), Prepared (4/5) |
 | **Pain Points** | • Hard to know "blast radius" of changes<br>• No way to simulate impact |
@@ -305,7 +305,7 @@ Legend: ● Stress/Anxiety levels
 | Layer | Details |
 |-------|---------|
 | **Actions** | • Write code<br>• Check dependencies before deploy<br>• Deploy confidently<br>• Return to map when issues arise |
-| **Touchpoints** | IDE, CI/CD, System Visualizer |
+| **Touchpoints** | IDE, CI/CD, VOPRA |
 | **Thoughts** | "Let me check the map before I deploy this..." |
 | **Emotions** | 🚀 Empowered (4/5), Safe (4/5) |
 | **Pain Points** | • Have to context-switch to browser<br>• Forget to check before deploy |

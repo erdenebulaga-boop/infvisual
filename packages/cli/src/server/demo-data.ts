@@ -43,12 +43,12 @@ export const DEMO_SERVICES: DemoService[] = [
   {
     id: 'api-gateway',
     name: 'API Gateway',
-    type: 'api',
+    type: 'gateway',
     host: 'localhost',
     port: 8080,
     protocol: 'http',
     position: { x: 400, y: 50 },
-    color: '#3b82f6',
+    color: '#f38020',
     status: 'healthy',
     metrics: {
       responseTime: 45,

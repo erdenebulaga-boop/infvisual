@@ -1,5 +1,5 @@
 // ============================================
-// System Visualizer - Observer Agent
+// VOPRA - Observer Agent
 // Health checker that pings services
 // ============================================
 

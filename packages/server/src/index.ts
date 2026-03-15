@@ -1,5 +1,5 @@
 // ============================================
-// System Visualizer - Server
+// VOPRA - Visual DevOps Infrastructure
 // Express + WebSocket for real-time updates
 // ============================================
 
@@ -8,7 +8,7 @@ import cors from 'cors';
 import { createServer } from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import fs from 'fs';
 import {
   ServiceNode,
   ServiceRelation,
@@ -21,10 +21,12 @@ import {
   DEFAULT_METRICS,
   generateId,
   getStatusFromMetrics,
-} from '@system-visualizer/shared';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+  SEEDS,
+  SEED_NAMES,
+  GatewayService,
+  registerGatewayRoutes,
+} from '@vopra/shared';
+import type { SeedData } from '@vopra/shared';
 
 // ============================================
 // STATE
@@ -47,14 +49,16 @@ function initDemoData() {
     {
       id: 'api-gateway',
       name: 'API Gateway',
-      type: 'api',
+      type: 'gateway',
       status: 'healthy',
       host: 'localhost',
       port: 8080,
       protocol: 'http',
+      description: '3 domains',
       metrics: { ...DEFAULT_METRICS, responseTime: 24, errorRate: 0.1, uptime: 99.9, responseTimeHistory: [], errorRateHistory: [] },
       position: { x: 400, y: 50 },
-      color: '#3b82f6',
+      color: '#f38020',
+      tags: ['cloudflare', 'cdn', 'waf'],
       lastCheck: Date.now(),
       lastSeen: Date.now(),
       discoveredAt: Date.now(),
@@ -257,8 +261,11 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Serve static files
-app.use(express.static(path.join(__dirname, '../public')));
+// Serve static files - check for web build output first, then fallback to public
+const webDistPath = path.join(__dirname, '../../web/dist');
+const publicPath = path.join(__dirname, '../public');
+const staticPath = fs.existsSync(webDistPath) ? webDistPath : publicPath;
+app.use(express.static(staticPath));
 
 // API Routes
 app.get('/api/services', (req, res) => {
@@ -333,9 +340,105 @@ app.get('/api/health', (req, res) => {
   res.json(health);
 });
 
+// ============================================
+// SEED API
+// ============================================
+
+// List available seeds
+app.get('/api/seeds', (req, res) => {
+  const list = Object.entries(SEEDS).map(([key, seed]) => ({
+    id: key,
+    name: seed.name,
+    description: seed.description,
+    services: seed.services.length,
+    relations: seed.relations.length,
+    groups: seed.groups.length,
+  }));
+  res.json(list);
+});
+
+// Apply a seed (replaces current state)
+app.post('/api/seed/:name', (req, res) => {
+  const seedName = req.params.name;
+  const seed = SEEDS[seedName];
+
+  if (!seed) {
+    return res.status(404).json({
+      error: `Seed '${seedName}' not found`,
+      available: SEED_NAMES,
+    });
+  }
+
+  applySeed(seed);
+
+  res.json({
+    message: `Seed '${seed.name}' applied`,
+    services: seed.services.length,
+    relations: seed.relations.length,
+    groups: seed.groups.length,
+  });
+});
+
+// Apply custom seed data from request body
+app.post('/api/seed', (req, res) => {
+  const { services, relations, groups } = req.body;
+
+  if (!services || !Array.isArray(services)) {
+    return res.status(400).json({ error: 'services array is required' });
+  }
+
+  const seed: SeedData = {
+    name: 'Custom',
+    description: 'Custom seed data',
+    services: services,
+    relations: relations || [],
+    groups: groups || [],
+  };
+
+  applySeed(seed);
+
+  res.json({
+    message: 'Custom seed applied',
+    services: seed.services.length,
+    relations: seed.relations.length,
+    groups: seed.groups.length,
+  });
+});
+
+function applySeed(seed: SeedData) {
+  // Clear current state
+  state.services.clear();
+  state.relations.clear();
+  state.groups.clear();
+  state.alerts.clear();
+
+  // Load seed data
+  seed.services.forEach(s => state.services.set(s.id, { ...s, lastCheck: Date.now(), lastSeen: Date.now() }));
+  seed.relations.forEach(r => state.relations.set(r.id, r));
+  seed.groups.forEach(g => state.groups.set(g.id, g));
+
+  // Broadcast new state to all connected clients
+  const initData: WSInitData = {
+    services: Array.from(state.services.values()),
+    relations: Array.from(state.relations.values()),
+    groups: Array.from(state.groups.values()),
+    alerts: [],
+    config: state.config,
+  };
+
+  broadcastMessage({ type: 'init', timestamp: Date.now(), data: initData });
+}
+
+// ============================================
+// GATEWAY API (Cloudflare)
+// ============================================
+
+const gatewayService = new GatewayService();
+registerGatewayRoutes(app, gatewayService);
+
 // Fallback to index.html for SPA
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/index.html'));
+  res.sendFile(path.join(staticPath, 'index.html'));
 });
 
 // ============================================
@@ -415,7 +518,7 @@ initDemoData();
 server.listen(PORT, () => {
   console.log(`
   ╔═══════════════════════════════════════════════════════╗
-  ║     🔍 SYSTEM VISUALIZER v2 🔍                        ║
+  ║     🔍 VOPRA v2 - Visual DevOps Infrastructure 🔍     ║
   ║     dbdiagram.io-style + Grafana Monitoring           ║
   ╚═══════════════════════════════════════════════════════╝
 

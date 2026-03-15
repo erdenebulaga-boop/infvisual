@@ -1,4 +1,4 @@
-# System Visualizer v2 - DX Validation Checklist
+# VOPRA v2 - DX Validation Checklist
 
 > Ensuring developer experience meets accessibility and quality standards
 > Last updated: January 2026
@@ -11,7 +11,7 @@
 
 | Criterion | Target | Status | Evidence |
 |-----------|--------|--------|----------|
-| Single command to start | `npx systemviz` | 🔲 To implement | CLI spec |
+| Single command to start | `npx vopra` | 🔲 To implement | CLI spec |
 | Time to running dashboard | <60 seconds | 🔲 To test | Manual testing |
 | No prerequisites message | Node 18+ only | ✅ Met | package.json |
 | Works offline (demo mode) | No network required | 🔲 To implement | Static demo data |
@@ -211,7 +211,7 @@
 
 | Test | Expected Result | Status |
 |------|-----------------|--------|
-| "How do I install System Visualizer?" | Single command answer | 🔲 To test |
+| "How do I install VOPRA?" | Single command answer | 🔲 To test |
 | "Set up for Next.js" | Correct integration guide | 🔲 To test |
 | "Fix port already in use error" | Correct troubleshooting | 🔲 To test |
 | "Add a service to my config" | Valid YAML output | 🔲 To test |
@@ -296,7 +296,7 @@
 
 #### Must Pass (P0)
 
-- [ ] `npx systemviz` works in <60 seconds
+- [ ] `npx vopra` works in <60 seconds
 - [ ] All error messages have fix instructions
 - [ ] Welcome tour on first dashboard visit
 - [ ] README has working quick start
@@ -342,7 +342,7 @@
 
 ```
 1. Open terminal (provide if needed)
-2. Say: "Install and run System Visualizer"
+2. Say: "Install and run VOPRA"
 3. Time from first command to dashboard visible
 4. Observe: Did they need help? What questions did they ask?
 5. Ask them to find "User Service" - time and success
@@ -354,7 +354,7 @@
 
 ```
 1. Open ChatGPT or Claude
-2. Paste: "How do I set up System Visualizer for my Node.js project?"
+2. Paste: "How do I set up VOPRA for my Node.js project?"
 3. Follow the AI's instructions exactly
 4. Record: Did it work? What errors occurred?
 5. If errors, paste error to AI and follow fix instructions

@@ -1,21 +1,22 @@
 #!/usr/bin/env node
 
 /**
- * System Visualizer CLI
+ * VOPRA CLI
  * =====================
  * See your microservices. Find problems fast.
  *
  * Usage:
- *   npx systemviz           # Start with demo mode
- *   systemviz start         # Start server
- *   systemviz init          # Create config interactively
- *   systemviz check         # Validate config
+ *   npx vopra           # Start with demo mode
+ *   vopra start         # Start server
+ *   vopra init          # Create config interactively
+ *   vopra check         # Validate config
  */
 
 import { Command } from 'commander';
 import { startCommand } from './commands/start.js';
 import { initCommand } from './commands/init.js';
 import { checkCommand } from './commands/check.js';
+import { seedCommand } from './commands/seed.js';
 import { banner, style } from './ui/colors.js';
 import { formatError } from './errors/handler.js';
 
@@ -24,7 +25,7 @@ const VERSION = '2.0.0';
 const program = new Command();
 
 program
-  .name('systemviz')
+  .name('vopra')
   .description('See your microservices. Find problems fast.')
   .version(VERSION, '-v, --version', 'Show version number');
 
@@ -46,17 +47,19 @@ program
 // ============================================
 program
   .command('start')
-  .description('Start the System Visualizer server')
+  .description('Start the VOPRA server')
   .option('-p, --port <port>', 'Port to run on', '8080')
   .option('-c, --config <path>', 'Path to config file')
   .option('--demo', 'Run with demo data (no config needed)')
+  .option('--gateway', 'Enable Cloudflare gateway (prompts for API token)')
   .option('--no-open', 'Don\'t open browser automatically')
   .addHelpText('after', `
 ${style.dim('Examples:')}
-  ${style.command('systemviz start')}                     Start with auto-detected config
-  ${style.command('systemviz start --demo')}              Start with demo data
-  ${style.command('systemviz start --port 3000')}         Use custom port
-  ${style.command('systemviz start -c ./prod.yaml')}      Use specific config
+  ${style.command('vopra start')}                     Start with auto-detected config
+  ${style.command('vopra start --demo')}              Start with demo data
+  ${style.command('vopra start --gateway')}           Enable Cloudflare gateway
+  ${style.command('vopra start --port 3000')}         Use custom port
+  ${style.command('vopra start -c ./prod.yaml')}      Use specific config
 `)
   .action(async (options) => {
     await startCommand({
@@ -64,6 +67,7 @@ ${style.dim('Examples:')}
       config: options.config,
       demo: options.demo,
       open: options.open,
+      gateway: options.gateway,
     });
   });
 
@@ -78,10 +82,10 @@ program
   .option('-o, --output <path>', 'Output file path')
   .addHelpText('after', `
 ${style.dim('Examples:')}
-  ${style.command('systemviz init')}                      Interactive wizard
-  ${style.command('systemviz init -t microservices')}     Use microservices template
-  ${style.command('systemviz init -f json')}              Output as JSON
-  ${style.command('systemviz init -o config.yaml')}       Specify output path
+  ${style.command('vopra init')}                      Interactive wizard
+  ${style.command('vopra init -t microservices')}     Use microservices template
+  ${style.command('vopra init -f json')}              Output as JSON
+  ${style.command('vopra init -o config.yaml')}       Specify output path
 `)
   .action(async (options) => {
     await initCommand({
@@ -102,16 +106,41 @@ program
   .option('--verbose', 'Show detailed connection results')
   .addHelpText('after', `
 ${style.dim('Examples:')}
-  ${style.command('systemviz check')}                     Validate default config
-  ${style.command('systemviz check --config-only')}       Just check syntax
-  ${style.command('systemviz check --verbose')}           Show detailed results
-  ${style.command('systemviz check -c ./prod.yaml')}      Check specific config
+  ${style.command('vopra check')}                     Validate default config
+  ${style.command('vopra check --config-only')}       Just check syntax
+  ${style.command('vopra check --verbose')}           Show detailed results
+  ${style.command('vopra check -c ./prod.yaml')}      Check specific config
 `)
   .action(async (options) => {
     await checkCommand({
       config: options.config,
       configOnly: options.configOnly,
       verbose: options.verbose,
+    });
+  });
+
+// ============================================
+// SEED Command
+// ============================================
+program
+  .command('seed [template]')
+  .description('Load pre-built infrastructure templates')
+  .option('-u, --url <url>', 'Server URL', 'http://localhost:8080')
+  .option('-l, --list', 'List available templates')
+  .addHelpText('after', `
+${style.dim('Examples:')}
+  ${style.command('vopra seed')}                        List available templates
+  ${style.command('vopra seed ecommerce')}              E-Commerce platform
+  ${style.command('vopra seed saas')}                   SaaS platform
+  ${style.command('vopra seed cicd')}                   CI/CD pipeline
+  ${style.command('vopra seed data-pipeline')}          Data pipeline
+  ${style.command('vopra seed kubernetes')}             Kubernetes cluster
+`)
+  .action(async (template, options) => {
+    await seedCommand({
+      url: options.url,
+      template,
+      list: options.list,
     });
   });
 
@@ -129,8 +158,8 @@ addCommand
   .action(async (options) => {
     // TODO: Implement add service
     console.log(banner('Add Service', 'Coming soon!'));
-    console.log(style.dim('  For now, edit your systemviz.yaml directly.'));
-    console.log(style.dim(`  Or run: ${style.command('systemviz init')}`));
+    console.log(style.dim('  For now, edit your vopra.yaml directly.'));
+    console.log(style.dim(`  Or run: ${style.command('vopra init')}`));
     console.log('');
   });
 
@@ -140,7 +169,7 @@ addCommand
   .option('-c, --config <path>', 'Config file to modify')
   .action(async () => {
     console.log(banner('Add Relation', 'Coming soon!'));
-    console.log(style.dim('  For now, edit your systemviz.yaml directly.'));
+    console.log(style.dim('  For now, edit your vopra.yaml directly.'));
     console.log('');
   });
 
@@ -149,7 +178,7 @@ addCommand
 // ============================================
 program
   .command('status')
-  .description('Check status of running System Visualizer')
+  .description('Check status of running VOPRA')
   .option('-u, --url <url>', 'Server URL', 'http://localhost:8080')
   .action(async (options) => {
     console.log('');
@@ -165,7 +194,7 @@ program
 
       const health = await response.json();
 
-      console.log(`  ${style.success('●')} System Visualizer is running`);
+      console.log(`  ${style.success('●')} VOPRA is running`);
       console.log(`  ${style.dim('URL:')} ${style.url(options.url)}`);
       console.log('');
 
@@ -197,13 +226,13 @@ program
 // ============================================
 program
   .command('stop')
-  .description('Stop running System Visualizer server')
+  .description('Stop running VOPRA server')
   .action(async () => {
     console.log('');
     console.log(style.dim('  To stop the server, press Ctrl+C in the terminal where it\'s running.'));
     console.log('');
     console.log(style.dim('  Or kill the process:'));
-    console.log(`    ${style.command('pkill -f "systemviz"')}`);
+    console.log(`    ${style.command('pkill -f "vopra"')}`);
     console.log('');
   });
 
@@ -224,7 +253,7 @@ program
     console.log(style.dim('  • Kubernetes pods'));
     console.log('');
     console.log(style.dim('  For now, use the interactive wizard:'));
-    console.log(`    ${style.command('systemviz init')}`);
+    console.log(`    ${style.command('vopra init')}`);
     console.log('');
   });
 
@@ -233,7 +262,7 @@ program
 // ============================================
 program.on('command:*', (commands) => {
   const unknown = commands[0];
-  const available = ['start', 'init', 'check', 'add', 'status', 'stop', 'discover'];
+  const available = ['start', 'init', 'check', 'seed', 'add', 'status', 'stop', 'discover'];
 
   console.log('');
   console.log(`  ${style.error('✗')} Unknown command: ${style.bold(unknown)}`);
@@ -247,12 +276,12 @@ program.on('command:*', (commands) => {
   if (similar.length > 0) {
     console.log('  Did you mean?');
     similar.forEach((cmd) => {
-      console.log(`    • ${style.command('systemviz ' + cmd)}`);
+      console.log(`    • ${style.command('vopra ' + cmd)}`);
     });
     console.log('');
   }
 
-  console.log(`  Run ${style.command('systemviz --help')} for available commands.`);
+  console.log(`  Run ${style.command('vopra --help')} for available commands.`);
   console.log('');
 
   process.exit(1);

@@ -1,5 +1,5 @@
 // ============================================
-// Docker Discovery - Find services via Docker API
+// VOPRA Docker Discovery - Find services via Docker API
 // ============================================
 
 import Dockerode from 'dockerode';
@@ -9,7 +9,7 @@ import {
   ProtocolType,
   DEFAULT_METRICS,
   generateId,
-} from '@system-visualizer/shared';
+} from '@vopra/shared';
 
 export interface DockerContainer {
   id: string;

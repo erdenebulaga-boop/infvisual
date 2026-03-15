@@ -47,7 +47,7 @@ export async function checkCommand(options: CheckOptions): Promise<void> {
   const configPath = findConfigFile(options.config);
 
   if (!configPath) {
-    formatError('CONFIG_NOT_FOUND', { path: options.config || 'systemviz.yaml' });
+    formatError('CONFIG_NOT_FOUND', { path: options.config || 'vopra.yaml' });
     process.exit(1);
   }
 
@@ -129,12 +129,12 @@ function findConfigFile(specified?: string): string | null {
   }
 
   const defaultPaths = [
-    'systemviz.yaml',
-    'systemviz.yml',
-    'systemviz.json',
-    '.systemviz.yaml',
-    '.systemviz.yml',
-    '.systemviz.json',
+    'vopra.yaml',
+    'vopra.yml',
+    'vopra.json',
+    '.vopra.yaml',
+    '.vopra.yml',
+    '.vopra.json',
   ];
 
   for (const configPath of defaultPaths) {

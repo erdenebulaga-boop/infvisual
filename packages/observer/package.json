@@ -1,7 +1,7 @@
 {
-  "name": "@system-visualizer/observer",
+  "name": "@vopra/observer",
   "version": "2.0.0",
-  "description": "Health check agent for System Visualizer",
+  "description": "Health check agent for VOPRA",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {

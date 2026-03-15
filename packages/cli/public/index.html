@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>System Visualizer - See your microservices. Find problems fast.</title>
+  <title>VOPRA - Visual DevOps Infrastructure</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -130,7 +130,7 @@
       <div class="flex items-center gap-3">
         <div class="text-2xl">🔍</div>
         <div>
-          <h1 class="text-lg font-semibold">System Visualizer</h1>
+          <h1 class="text-lg font-semibold">VOPRA</h1>
           <p class="text-xs text-dark-muted">See your microservices. Find problems fast.</p>
         </div>
       </div>
@@ -159,7 +159,7 @@
       <div class="flex items-center gap-3">
         <span class="text-lg">🎮</span>
         <span class="text-sm">You're viewing <strong>demo data</strong>. To add your services:</span>
-        <code class="bg-dark-elevated px-2 py-1 rounded text-xs font-mono">systemviz init</code>
+        <code class="bg-dark-elevated px-2 py-1 rounded text-xs font-mono">vopra init</code>
       </div>
       <button id="hideDemoBtn" class="text-dark-muted hover:text-white text-sm">Dismiss</button>
     </div>
@@ -201,7 +201,7 @@
     <div class="bg-dark-card border border-dark-border rounded-2xl max-w-md w-full mx-4 overflow-hidden shadow-2xl">
       <div class="bg-gradient-to-br from-blue-500/20 to-purple-500/20 p-6 text-center">
         <div class="text-6xl mb-4">🔍</div>
-        <h2 class="text-2xl font-bold mb-2">Welcome to System Visualizer!</h2>
+        <h2 class="text-2xl font-bold mb-2">Welcome to VOPRA!</h2>
         <p class="text-dark-muted">See your microservices. Find problems fast.</p>
       </div>
       <div class="p-6">
@@ -341,7 +341,7 @@
     // WELCOME TOUR
     // ============================================
     function checkFirstVisit() {
-      const hasSeenTour = localStorage.getItem('systemviz_tour_completed');
+      const hasSeenTour = localStorage.getItem('vopra_tour_completed');
       if (!hasSeenTour) {
         document.getElementById('welcomeModal').classList.remove('hidden');
       } else {
@@ -358,7 +358,7 @@
 
     function skipTour() {
       document.getElementById('welcomeModal').classList.add('hidden');
-      localStorage.setItem('systemviz_tour_completed', 'true');
+      localStorage.setItem('vopra_tour_completed', 'true');
     }
 
     function showTourStep() {
@@ -440,7 +440,7 @@
 
     function endTour() {
       document.getElementById('tourTooltip').classList.add('hidden');
-      localStorage.setItem('systemviz_tour_completed', 'true');
+      localStorage.setItem('vopra_tour_completed', 'true');
       state.showTour = false;
 
       // Clean up any highlights

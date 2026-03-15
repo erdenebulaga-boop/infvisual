@@ -125,15 +125,15 @@ export function loadConfigFromJson(jsonString: string): LoadResult {
  */
 export async function findAndLoadConfig(): Promise<LoadResult> {
   const searchPaths = [
-    'systemviz.json',
-    'systemviz.yaml',
-    'systemviz.yml',
-    '.systemviz.json',
-    '.systemviz.yaml',
-    '.systemviz.yml',
-    'config/systemviz.json',
-    'config/systemviz.yaml',
-    'config/systemviz.yml',
+    'vopra.json',
+    'vopra.yaml',
+    'vopra.yml',
+    '.vopra.json',
+    '.vopra.yaml',
+    '.vopra.yml',
+    'config/vopra.json',
+    'config/vopra.yaml',
+    'config/vopra.yml',
   ];
 
   for (const searchPath of searchPaths) {
@@ -146,7 +146,7 @@ export async function findAndLoadConfig(): Promise<LoadResult> {
 
   return {
     success: false,
-    errors: [{ path: 'file', message: 'No configuration file found. Create systemviz.json or systemviz.yaml' }],
+    errors: [{ path: 'file', message: 'No configuration file found. Create vopra.json or vopra.yaml' }],
   };
 }
 

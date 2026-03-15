@@ -1,4 +1,4 @@
-# System Visualizer v2 - Developer Experience Personas
+# VOPRA v2 - Developer Experience Personas
 
 > Understanding the full spectrum of developers who will implement and use this tool
 > Last updated: January 2026
@@ -120,13 +120,13 @@ A tool that only works for senior engineers will never achieve viral adoption.
 #### 📖 Scenarios
 
 **Scenario 1: First Installation (High Anxiety)**
-> Jamie's tech lead says "Set up System Visualizer for our staging environment." Jamie googles it, finds the GitHub repo. Sees a README with multiple installation options. Panics slightly. Looks for the simplest option. Tries `npm install`, gets an error about Node version. Spends 30 minutes debugging. Finally gets it running. Relief.
+> Jamie's tech lead says "Set up VOPRA for our staging environment." Jamie googles it, finds the GitHub repo. Sees a README with multiple installation options. Panics slightly. Looks for the simplest option. Tries `npm install`, gets an error about Node version. Spends 30 minutes debugging. Finally gets it running. Relief.
 
 **Scenario 2: Configuration Confusion**
 > Jamie needs to add their team's services. Opens the config file. Sees YAML syntax they're not familiar with. Makes a typo. System doesn't start. No clear error message. Asks senior dev for help. Embarrassed.
 
 **Scenario 3: Success Path**
-> Jamie runs `npx systemviz init`, answers 3 questions, sees the dashboard with demo data. Clicks around. "Oh, this is cool!" Adds their first real service by copying the example. It works. Shows their manager. Gets praise.
+> Jamie runs `npx vopra init`, answers 3 questions, sees the dashboard with demo data. Clicks around. "Oh, this is cool!" Adds their first real service by copying the example. It works. Shows their manager. Gets praise.
 
 ---
 
@@ -250,13 +250,13 @@ A tool that only works for senior engineers will never achieve viral adoption.
 #### 📖 Scenarios
 
 **Scenario 1: AI-Assisted Setup**
-> Alex asks Claude: "How do I set up System Visualizer for my Next.js app on Vercel?" Claude gives instructions. Some steps don't work because the tool wasn't designed for that flow. Alex pastes error to Claude. Goes in circles. Eventually finds a workaround or gives up.
+> Alex asks Claude: "How do I set up VOPRA for my Next.js app on Vercel?" Claude gives instructions. Some steps don't work because the tool wasn't designed for that flow. Alex pastes error to Claude. Goes in circles. Eventually finds a workaround or gives up.
 
 **Scenario 2: Railway Deployment**
-> Alex wants to deploy System Visualizer on Railway. There's no official template. They try to figure out the Dockerfile. Environment variables are confusing. After 2 hours, they give up and use a simpler alternative.
+> Alex wants to deploy VOPRA on Railway. There's no official template. They try to figure out the Dockerfile. Environment variables are confusing. After 2 hours, they give up and use a simpler alternative.
 
 **Scenario 3: Success Path (with hosted version)**
-> Alex signs up for System Visualizer Cloud. Pastes their Railway project URL. System auto-discovers services. Dashboard shows health. Done in 3 minutes. Alex tweets about how cool it is.
+> Alex signs up for VOPRA Cloud. Pastes their Railway project URL. System auto-discovers services. Dashboard shows health. Done in 3 minutes. Alex tweets about how cool it is.
 
 ---
 
@@ -372,13 +372,13 @@ A tool that only works for senior engineers will never achieve viral adoption.
 #### 📖 Scenarios
 
 **Scenario 1: Quick Evaluation**
-> Morgan's team needs monitoring. They find System Visualizer. First thing: check GitHub stars, last commit, open issues. Then: look for API docs. Then: run locally in 2 minutes. If any of these fail, they move on.
+> Morgan's team needs monitoring. They find VOPRA. First thing: check GitHub stars, last commit, open issues. Then: look for API docs. Then: run locally in 2 minutes. If any of these fail, they move on.
 
 **Scenario 2: Integration Project**
-> Morgan is integrating System Visualizer into their CI/CD pipeline. They need: webhook on status change, API to query service health, way to update service config programmatically. They check docs, find OpenAPI spec, generate client, integrate in 2 hours.
+> Morgan is integrating VOPRA into their CI/CD pipeline. They need: webhook on status change, API to query service health, way to update service config programmatically. They check docs, find OpenAPI spec, generate client, integrate in 2 hours.
 
 **Scenario 3: Production Debugging**
-> Something's wrong with System Visualizer in production. Morgan checks logs, sees cryptic error. Looks for debug mode. Enables verbose logging. Finds the issue is a network timeout. Adjusts config. Fixed.
+> Something's wrong with VOPRA in production. Morgan checks logs, sees cryptic error. Looks for debug mode. Enables verbose logging. Finds the issue is a network timeout. Adjusts config. Fixed.
 
 ---
 
@@ -507,7 +507,7 @@ A tool that only works for senior engineers will never achieve viral adoption.
 ## Critical DX Requirements by Persona
 
 ### Must Have for Jamie (Junior)
-- [ ] Single command install (`npx systemviz`)
+- [ ] Single command install (`npx vopra`)
 - [ ] Zero-config demo mode
 - [ ] Error messages with fix instructions
 - [ ] Copy-paste code with "Copy" buttons

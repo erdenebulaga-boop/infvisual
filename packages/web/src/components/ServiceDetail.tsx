@@ -6,13 +6,14 @@ import {
   formatResponseTime,
   formatErrorRate,
 } from '../types';
+import { SidePanel } from './SidePanel';
 
-interface ServiceDetailProps {
+interface SidePanelServiceProps {
   service: ServiceNode;
   onClose: () => void;
 }
 
-export const ServiceDetail: React.FC<ServiceDetailProps> = ({
+export const SidePanelService: React.FC<SidePanelServiceProps> = ({
   service,
   onClose,
 }) => {
@@ -20,7 +21,8 @@ export const ServiceDetail: React.FC<ServiceDetailProps> = ({
   const icon = getServiceIcon(service.type);
 
   return (
-    <div className="fixed right-0 top-0 h-full w-96 bg-dark-card border-l border-dark-border shadow-2xl z-50 overflow-y-auto">
+    <SidePanel onClose={onClose}>
+    <div className="flex-1 overflow-y-auto">
       {/* Header */}
       <div
         className="p-4 border-b border-dark-border"
@@ -182,6 +184,7 @@ export const ServiceDetail: React.FC<ServiceDetailProps> = ({
         </div>
       )}
     </div>
+    </SidePanel>
   );
 };
 

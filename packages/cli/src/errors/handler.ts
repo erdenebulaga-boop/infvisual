@@ -27,22 +27,22 @@ const ERROR_TEMPLATES: Record<string, ErrorTemplate> = {
     message: 'Port {port} is already in use',
     fix: [
       'Find what\'s using the port: lsof -i :{port} (Mac/Linux) or netstat -ano | findstr :{port} (Windows)',
-      'Use a different port: systemviz start --port 3001',
+      'Use a different port: vopra start --port 3001',
       'Stop the other process and try again',
     ],
-    link: 'https://systemviz.dev/docs/errors/port-in-use',
+    link: 'https://vopra.dev/docs/errors/port-in-use',
   },
 
   NODE_VERSION: {
     type: 'NODE_VERSION',
     message: 'Node.js 18+ required (you have {version})',
-    details: 'System Visualizer requires Node.js version 18 or higher.',
+    details: 'VOPRA requires Node.js version 18 or higher.',
     fix: [
       'Update Node.js: https://nodejs.org/',
       'Or use nvm: nvm install 18 && nvm use 18',
-      'Then try again: npx systemviz',
+      'Then try again: npx vopra',
     ],
-    link: 'https://systemviz.dev/docs/errors/node-version',
+    link: 'https://vopra.dev/docs/errors/node-version',
   },
 
   CONFIG_NOT_FOUND: {
@@ -50,10 +50,10 @@ const ERROR_TEMPLATES: Record<string, ErrorTemplate> = {
     message: 'Config file not found: {path}',
     details: 'Starting in demo mode instead.',
     fix: [
-      'Create a config file: systemviz init',
-      'Or specify a different path: systemviz start -c /path/to/config.yaml',
+      'Create a config file: vopra init',
+      'Or specify a different path: vopra start -c /path/to/config.yaml',
     ],
-    link: 'https://systemviz.dev/docs/configuration',
+    link: 'https://vopra.dev/docs/configuration',
   },
 
   CONFIG_SYNTAX: {
@@ -62,10 +62,10 @@ const ERROR_TEMPLATES: Record<string, ErrorTemplate> = {
     details: 'Line {line}: {problem}',
     fix: [
       'Check indentation - use 2 spaces, not tabs',
-      'Validate your config: systemviz check',
-      'See example configs: https://systemviz.dev/docs/examples',
+      'Validate your config: vopra check',
+      'See example configs: https://vopra.dev/docs/examples',
     ],
-    link: 'https://systemviz.dev/docs/errors/config-syntax',
+    link: 'https://vopra.dev/docs/errors/config-syntax',
   },
 
   CONFIG_INVALID: {
@@ -74,9 +74,9 @@ const ERROR_TEMPLATES: Record<string, ErrorTemplate> = {
     details: '{problem}',
     fix: [
       'Check the error message above for the specific issue',
-      'Validate your config: systemviz check',
+      'Validate your config: vopra check',
     ],
-    link: 'https://systemviz.dev/docs/configuration',
+    link: 'https://vopra.dev/docs/configuration',
   },
 
   SERVICE_UNREACHABLE: {
@@ -88,7 +88,7 @@ const ERROR_TEMPLATES: Record<string, ErrorTemplate> = {
       'Test manually: curl http://{host}:{port}/health',
       'If using Docker, ensure ports are exposed',
     ],
-    link: 'https://systemviz.dev/docs/errors/connection',
+    link: 'https://vopra.dev/docs/errors/connection',
   },
 
   DOCKER_NOT_FOUND: {
@@ -97,9 +97,9 @@ const ERROR_TEMPLATES: Record<string, ErrorTemplate> = {
     fix: [
       'Install Docker: https://docs.docker.com/get-docker/',
       'Start Docker Desktop (or docker service)',
-      'Try again: systemviz start --docker',
+      'Try again: vopra start --docker',
     ],
-    link: 'https://systemviz.dev/docs/docker',
+    link: 'https://vopra.dev/docs/docker',
   },
 
   PERMISSION_DENIED: {
@@ -110,7 +110,7 @@ const ERROR_TEMPLATES: Record<string, ErrorTemplate> = {
       'Check file/directory permissions',
       'Use a port number above 1024',
     ],
-    link: 'https://systemviz.dev/docs/errors/permissions',
+    link: 'https://vopra.dev/docs/errors/permissions',
   },
 
   NETWORK_ERROR: {
@@ -128,7 +128,7 @@ const ERROR_TEMPLATES: Record<string, ErrorTemplate> = {
     message: 'Unknown command: {command}',
     details: 'Did you mean: {suggestions}?',
     fix: [
-      'Run systemviz --help to see all commands',
+      'Run vopra --help to see all commands',
     ],
   },
 
@@ -141,7 +141,7 @@ const ERROR_TEMPLATES: Record<string, ErrorTemplate> = {
       'Check if all dependencies are installed',
       'Report this issue if it persists',
     ],
-    link: 'https://github.com/systemviz/systemviz/issues',
+    link: 'https://github.com/vopra/vopra/issues',
   },
 };
 
@@ -183,7 +183,7 @@ export function formatError(type: string, context: ErrorContext = {}): void {
   if (type === 'UNKNOWN_COMMAND' && context.command) {
     const suggestions = getSimilarCommands(String(context.command));
     if (suggestions.length > 0) {
-      context.suggestions = suggestions.map((s) => `systemviz ${s}`).join(', ');
+      context.suggestions = suggestions.map((s) => `vopra ${s}`).join(', ');
     }
   }
 

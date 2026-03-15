@@ -1,6 +1,6 @@
 /**
  * Embedded Server
- * Runs the System Visualizer server with bundled dashboard
+ * Runs the VOPRA server with bundled dashboard
  */
 
 import express from 'express';
@@ -16,6 +16,7 @@ import {
   simulateMetrics,
   DemoService,
 } from './demo-data.js';
+import { GatewayService, registerGatewayRoutes } from '@vopra/shared';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -24,6 +25,7 @@ export interface ServerConfig {
   port: number;
   demoMode?: boolean;
   configPath?: string;
+  cloudflareToken?: string;
 }
 
 export interface ServerInstance {
@@ -246,6 +248,13 @@ export async function startServer(config: ServerConfig): Promise<ServerInstance>
       clearInterval(updateInterval);
     });
   }
+
+  // ============================================
+  // Gateway API (Cloudflare)
+  // ============================================
+
+  const gatewayService = new GatewayService(config.cloudflareToken);
+  registerGatewayRoutes(app, gatewayService);
 
   // ============================================
   // Fallback to index.html for SPA routing

@@ -1,4 +1,4 @@
-# System Visualizer v2 - CLI & SDK Experience Guidelines
+# VOPRA v2 - CLI & SDK Experience Guidelines
 
 > Designing command-line and programmatic interfaces for all skill levels
 > Last updated: January 2026
@@ -31,21 +31,21 @@
 ### Primary Commands
 
 ```
-systemviz                    # Start with demo mode
-systemviz start              # Start server (same as no args)
-systemviz init               # Create config file (wizard)
-systemviz add                # Add a service (wizard)
-systemviz check              # Validate config and test connections
-systemviz discover           # Auto-discover services
-systemviz status             # Check if server is running
-systemviz stop               # Stop the server
-systemviz help               # Show all commands
+vopra                    # Start with demo mode
+vopra start              # Start server (same as no args)
+vopra init               # Create config file (wizard)
+vopra add                # Add a service (wizard)
+vopra check              # Validate config and test connections
+vopra discover           # Auto-discover services
+vopra status             # Check if server is running
+vopra stop               # Stop the server
+vopra help               # Show all commands
 ```
 
 ### Command Hierarchy
 
 ```
-systemviz
+vopra
 ├── start [options]          # Start the server
 │   ├── --port, -p           # Custom port
 │   ├── --config, -c         # Config file path
@@ -87,7 +87,7 @@ systemviz
 
 **Command:**
 ```bash
-systemviz
+vopra
 ```
 
 **What Happens:**
@@ -99,7 +99,7 @@ systemviz
 
 **Output:**
 ```
-  🔍 System Visualizer v2.0.0
+  🔍 VOPRA v2.0.0
 
   No config found. Starting in demo mode...
 
@@ -107,7 +107,7 @@ systemviz
   ✓ Opening browser...
 
   Demo mode shows example services.
-  To add your own: systemviz init
+  To add your own: vopra init
 
   Press Ctrl+C to stop
 ```
@@ -118,12 +118,12 @@ systemviz
 
 **Command:**
 ```bash
-systemviz init
+vopra init
 ```
 
 **Interaction:**
 ```
-  🔍 System Visualizer Setup
+  🔍 VOPRA Setup
 
   Let's create your configuration!
 
@@ -144,11 +144,11 @@ systemviz init
       Yes, at a different path
       No health endpoint
 
-  ✓ Configuration saved to systemviz.yaml
+  ✓ Configuration saved to vopra.yaml
 
   Next steps:
-    1. Edit systemviz.yaml to add more services
-    2. Run: systemviz start
+    1. Edit vopra.yaml to add more services
+    2. Run: vopra start
 ```
 
 ---
@@ -157,7 +157,7 @@ systemviz init
 
 **Command:**
 ```bash
-systemviz add service
+vopra add service
 ```
 
 **Interaction:**
@@ -169,15 +169,15 @@ systemviz add service
   ? Port: › 3002
   ? Health path (optional): › /health
 
-  ✓ Added order-service to systemviz.yaml
+  ✓ Added order-service to vopra.yaml
 
   To add a relationship to this service:
-    systemviz add relation
+    vopra add relation
 ```
 
 **One-liner Alternative:**
 ```bash
-systemviz add service --name order-service --host localhost --port 3002 --health /health
+vopra add service --name order-service --host localhost --port 3002 --health /health
 ```
 
 ---
@@ -186,7 +186,7 @@ systemviz add service --name order-service --host localhost --port 3002 --health
 
 **Command:**
 ```bash
-systemviz check
+vopra check
 ```
 
 **Output (Success):**
@@ -208,7 +208,7 @@ systemviz check
 
   Summary: 4/5 services healthy, 1 warning
 
-  To see details: systemviz check --verbose
+  To see details: vopra check --verbose
 ```
 
 **Output (Errors):**
@@ -222,7 +222,7 @@ systemviz check
         port: "3000"    ← Port should be a number, not a string
                           Change to: port: 3000
 
-  Fix the error and run again: systemviz check
+  Fix the error and run again: vopra check
 ```
 
 ---
@@ -231,7 +231,7 @@ systemviz check
 
 **Command:**
 ```bash
-systemviz discover --docker
+vopra discover --docker
 ```
 
 **Output:**
@@ -286,7 +286,7 @@ systemviz discover --docker
 │    1. [Step one]                                                │
 │    2. [Step two]                                                │
 │                                                                 │
-│  More info: https://systemviz.dev/errors/[CODE]                 │  ← Link for details
+│  More info: https://vopra.dev/errors/[CODE]                 │  ← Link for details
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -297,12 +297,12 @@ systemviz discover --docker
 ```
 ✗ Node.js 18+ required (you have 16.14.0)
 
-System Visualizer requires Node.js version 18 or higher.
+VOPRA requires Node.js version 18 or higher.
 
 To fix this:
   1. Update Node.js: https://nodejs.org/
   2. Or use nvm: nvm install 18 && nvm use 18
-  3. Then try again: npx systemviz
+  3. Then try again: npx vopra
 ```
 
 **Command Typo:**
@@ -310,14 +310,14 @@ To fix this:
 ✗ Unknown command: star
 
 Did you mean?
-  • systemviz start    ← Start the server
+  • vopra start    ← Start the server
 
-Run 'systemviz help' for all commands.
+Run 'vopra help' for all commands.
 ```
 
 **Config Error:**
 ```
-✗ Invalid configuration in systemviz.yaml
+✗ Invalid configuration in vopra.yaml
 
   Line 8: Unknown property 'healtCheck'
           ↑
@@ -328,7 +328,7 @@ Run 'systemviz help' for all commands.
       healtCheck:      ← Change to: healthCheck:
         path: /health
 
-To validate: systemviz check
+To validate: vopra check
 ```
 
 **Connection Error:**
@@ -348,7 +348,7 @@ To debug:
      docker ps | grep user-service
 
   3. Verify your config:
-     systemviz check --verbose
+     vopra check --verbose
 ```
 
 ---
@@ -390,40 +390,40 @@ To debug:
 ### Command Help (`--help`)
 
 ```
-systemviz start --help
+vopra start --help
 
-Start the System Visualizer server
+Start the VOPRA server
 
 USAGE
-  systemviz start [options]
+  vopra start [options]
 
 OPTIONS
   -p, --port <port>     Port to run on (default: 8080)
-  -c, --config <path>   Path to config file (default: ./systemviz.yaml)
+  -c, --config <path>   Path to config file (default: ./vopra.yaml)
   --demo                Start with demo data
   --docker              Auto-discover Docker containers
   --no-open             Don't open browser automatically
   -h, --help            Show this help
 
 EXAMPLES
-  systemviz start                     # Start with default config
-  systemviz start --port 3000         # Use custom port
-  systemviz start --docker            # Auto-discover containers
-  systemviz start -c ./prod.yaml      # Use specific config
+  vopra start                     # Start with default config
+  vopra start --port 3000         # Use custom port
+  vopra start --docker            # Auto-discover containers
+  vopra start -c ./prod.yaml      # Use specific config
 
 LEARN MORE
-  Documentation: https://systemviz.dev/docs/cli/start
+  Documentation: https://vopra.dev/docs/cli/start
 ```
 
-### Global Help (`systemviz help`)
+### Global Help (`vopra help`)
 
 ```
-  🔍 System Visualizer v2.0.0
+  🔍 VOPRA v2.0.0
 
   Microservice visualization and health monitoring
 
 USAGE
-  systemviz [command] [options]
+  vopra [command] [options]
 
 COMMANDS
   start       Start the server (default command)
@@ -436,15 +436,15 @@ COMMANDS
   help        Show this help
 
 EXAMPLES
-  systemviz                           # Quick start with demo
-  systemviz init                      # Create config interactively
-  systemviz start --docker            # Start with Docker discovery
+  vopra                           # Quick start with demo
+  vopra init                      # Create config interactively
+  vopra start --docker            # Start with Docker discovery
 
 DOCUMENTATION
-  https://systemviz.dev/docs
+  https://vopra.dev/docs
 
 ISSUES
-  https://github.com/systemviz/systemviz/issues
+  https://github.com/vopra/vopra/issues
 ```
 
 ---
@@ -463,20 +463,20 @@ ISSUES
 ### Installation
 
 ```bash
-npm install @systemviz/sdk
+npm install @vopra/sdk
 ```
 
 ### Basic Usage
 
 ```typescript
-import { SystemViz } from '@systemviz/sdk';
+import { VOPRA } from '@vopra/sdk';
 
 // Simplest usage
-const viz = new SystemViz();
+const viz = new VOPRA();
 await viz.start();
 
 // With configuration
-const viz = new SystemViz({
+const viz = new VOPRA({
   port: 8080,
   services: [
     { id: 'my-api', host: 'localhost', port: 3000 }
@@ -535,13 +535,13 @@ viz.on('*', (event) => {
 ### React Integration
 
 ```tsx
-import { SystemVizProvider, useServices, ServiceGraph } from '@systemviz/react';
+import { VOPRAProvider, useServices, ServiceGraph } from '@vopra/react';
 
 function App() {
   return (
-    <SystemVizProvider url="http://localhost:8080">
+    <VOPRAProvider url="http://localhost:8080">
       <Dashboard />
-    </SystemVizProvider>
+    </VOPRAProvider>
   );
 }
 
@@ -558,7 +558,7 @@ function Dashboard() {
 ### Embeddable Components
 
 ```tsx
-import { ServiceGraph, ServiceCard, AlertPanel } from '@systemviz/react';
+import { ServiceGraph, ServiceCard, AlertPanel } from '@vopra/react';
 
 // Full graph
 <ServiceGraph
@@ -641,7 +641,7 @@ ws.send(JSON.stringify({
 ```yaml
 openapi: 3.0.0
 info:
-  title: System Visualizer API
+  title: VOPRA API
   version: 2.0.0
   description: API for service visualization and health monitoring
 
@@ -692,7 +692,7 @@ components:
 |------|---------|------------|
 | `PORT_IN_USE` | Port already occupied | Use `--port` flag |
 | `NODE_VERSION` | Wrong Node.js version | Update Node.js |
-| `CONFIG_NOT_FOUND` | No config file | Run `systemviz init` |
+| `CONFIG_NOT_FOUND` | No config file | Run `vopra init` |
 | `CONFIG_INVALID` | Syntax error in config | Check error message |
 | `SERVICE_UNREACHABLE` | Can't connect to service | Verify service is running |
 | `DOCKER_NOT_FOUND` | Docker not installed/running | Install/start Docker |
@@ -722,7 +722,7 @@ components:
 ## Summary: DX Checklist
 
 ### CLI Essentials
-- [ ] Zero-arg start works (`npx systemviz`)
+- [ ] Zero-arg start works (`npx vopra`)
 - [ ] Interactive wizards for complex commands
 - [ ] Every error has a fix suggestion
 - [ ] `--help` on all commands

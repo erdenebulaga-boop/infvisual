@@ -1,5 +1,5 @@
 // ============================================
-// Health Checker - Pings services and measures health
+// VOPRA Health Checker - Pings services and measures health
 // ============================================
 
 import * as http from 'http';
@@ -13,7 +13,7 @@ import {
   DEFAULT_OBSERVER_CONFIG,
   DEFAULT_METRICS,
   getStatusFromMetrics,
-} from '@system-visualizer/shared';
+} from '@vopra/shared';
 
 export interface HealthCheckResult {
   success: boolean;

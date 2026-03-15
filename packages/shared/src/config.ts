@@ -2,7 +2,7 @@
 // Configuration Types and Loaders
 // ============================================
 
-import { ServiceNode, ServiceRelation, ServiceGroup, AlertRule } from './index.js';
+import { ServiceNode, ServiceRelation, ServiceGroup, AlertRule, ProtocolType } from './index.js';
 
 /**
  * YAML/JSON Configuration Schema
@@ -288,9 +288,11 @@ export function configToAlertRules(config: SystemConfig): AlertRule[] {
   return config.alerts.map((a, index) => ({
     id: a.id || `alert-${index}`,
     name: a.name,
-    condition: a.condition,
+    type: a.condition.metric as any,
+    condition: a.condition.operator,
+    threshold: a.condition.value,
     severity: a.severity,
-    services: a.services,
+    duration: 0,
     enabled: true,
   }));
 }
@@ -299,9 +301,9 @@ export function configToAlertRules(config: SystemConfig): AlertRule[] {
 // Helper Functions
 // ============================================
 
-function inferProtocol(type: string, port: number): string {
+function inferProtocol(type: string, port: number): ProtocolType {
   // Infer from type
-  const typeProtocols: Record<string, string> = {
+  const typeProtocols: Record<string, ProtocolType> = {
     database: 'postgres',
     cache: 'redis',
     queue: 'amqp',
@@ -310,7 +312,7 @@ function inferProtocol(type: string, port: number): string {
   if (typeProtocols[type]) return typeProtocols[type];
 
   // Infer from port
-  const portProtocols: Record<number, string> = {
+  const portProtocols: Record<number, ProtocolType> = {
     80: 'http',
     443: 'https',
     5432: 'postgres',
@@ -318,7 +320,6 @@ function inferProtocol(type: string, port: number): string {
     6379: 'redis',
     27017: 'mongodb',
     5672: 'amqp',
-    9092: 'kafka',
     50051: 'grpc',
   };
 

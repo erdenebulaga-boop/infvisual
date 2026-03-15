@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * System Visualizer v2 - Quick Start
+ * VOPRA - Visual DevOps Infrastructure - Quick Start
  * Run without building: node quick-start.js
  */
 
@@ -355,7 +355,7 @@ initDemoData();
 server.listen(PORT, () => {
   console.log(`
   ╔═══════════════════════════════════════════════════════════╗
-  ║      🔍 SYSTEM VISUALIZER v2 🔍                           ║
+  ║      🔍 VOPRA v2 - Visual DevOps Infrastructure 🔍          ║
   ║      dbdiagram.io-style + Grafana Monitoring              ║
   ╚═══════════════════════════════════════════════════════════╝
 

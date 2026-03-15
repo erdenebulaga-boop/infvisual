@@ -1,4 +1,4 @@
-# System Visualizer v2 - Developer Onboarding Flow
+# VOPRA v2 - Developer Onboarding Flow
 
 > Step-by-step experience design for each persona
 > Last updated: January 2026
@@ -25,7 +25,7 @@
 ┌──────────────────────────────────────────────────────────────┐
 │  STEP 1: Run Command (0-5 seconds)                          │
 │                                                              │
-│  $ npx systemviz                                            │
+│  $ npx vopra                                            │
 │                                                              │
 │  (That's it. No arguments needed. No flags. Just this.)    │
 └──────────────────────────────────────────────────────────────┘
@@ -80,7 +80,7 @@
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                                                                 │
-│     🔍 System Visualizer                                        │
+│     🔍 VOPRA                                        │
 │                                                                 │
 │     See how your services connect.                              │
 │     Find problems before your users do.                         │
@@ -88,7 +88,7 @@
 │     [ANIMATED GIF: Dashboard with services and alert]           │
 │                                                                 │
 │     ┌─────────────────────────────────────────────┐            │
-│     │  $ npx systemviz                            │ [Copy]     │
+│     │  $ npx vopra                            │ [Copy]     │
 │     └─────────────────────────────────────────────┘            │
 │                                                                 │
 │     Works in 30 seconds. No config needed.                      │
@@ -112,13 +112,13 @@
 
 **What Jamie Types:**
 ```bash
-npx systemviz
+npx vopra
 ```
 
 **What Jamie Sees:**
 ```
   ╔═══════════════════════════════════════════════════════════╗
-  ║      🔍 System Visualizer                                 ║
+  ║      🔍 VOPRA                                 ║
   ╚═══════════════════════════════════════════════════════════╝
 
   ⠋ Setting up...
@@ -139,8 +139,8 @@ npx systemviz
 
   What's next?
   • Click any service to see its connections
-  • Add your own services: npx systemviz init
-  • Read the docs: https://systemviz.dev/docs
+  • Add your own services: npx vopra init
+  • Read the docs: https://vopra.dev/docs
 
   Press Ctrl+C to stop the server
 ```
@@ -159,7 +159,7 @@ npx systemviz
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ System Visualizer                                               │
+│ VOPRA                                               │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  ┌─────────────────────────────────────────────────────────┐   │
@@ -203,7 +203,7 @@ npx systemviz
 
 **What Jamie Types:**
 ```bash
-npx systemviz init
+npx vopra init
 ```
 
 **Interactive Wizard:**
@@ -222,7 +222,7 @@ npx systemviz init
   ? Does it have a health endpoint? (like /health or /ping)
   › /health
 
-  ✓ Created systemviz.yaml
+  ✓ Created vopra.yaml
 
   Your config:
   ┌─────────────────────────────────────────────┐
@@ -236,10 +236,10 @@ npx systemviz init
   └─────────────────────────────────────────────┘
 
   To start with your service:
-    npx systemviz start
+    npx vopra start
 
   To add more services:
-    npx systemviz add
+    npx vopra add
 ```
 
 **Key Elements:**
@@ -280,20 +280,20 @@ npx systemviz init
 ### Step 1: AI-Compatible Quick Start
 
 **What Alex Asks Claude:**
-> "How do I set up System Visualizer for my Next.js app?"
+> "How do I set up VOPRA for my Next.js app?"
 
 **Claude's Answer (because docs are AI-parseable):**
 ```
 Run this single command:
 
-npx systemviz
+npx vopra
 
 That's it! It will:
 1. Start a dashboard on http://localhost:8080
 2. Show demo services
 3. Auto-detect any Docker containers you have running
 
-To add your Next.js app, create a file called `systemviz.yaml`:
+To add your Next.js app, create a file called `vopra.yaml`:
 
 ```yaml
 services:
@@ -303,7 +303,7 @@ services:
     port: 3000
 ```
 
-Then run `npx systemviz start` again.
+Then run `npx vopra start` again.
 ```
 
 **Key Elements:**
@@ -323,7 +323,7 @@ Then run `npx systemviz start` again.
 │                                                            │
 │  [Deploy to Railway]  [Deploy to Render]  [Deploy to Fly] │
 │                                                            │
-│  Or run locally: npx systemviz                             │
+│  Or run locally: npx vopra                             │
 │                                                            │
 └────────────────────────────────────────────────────────────┘
 ```
@@ -347,7 +347,7 @@ No CLI needed. No config needed. Just clicks.
 1. Has existing Railway/Vercel project
 2. Clicks "Connect External Service"
 3. Pastes their project URL
-4. System Visualizer pings it, adds to dashboard
+4. VOPRA pings it, adds to dashboard
 
 **UI for Adding External Service:**
 ```
@@ -383,7 +383,7 @@ No CLI needed. No config needed. Just clicks.
 
 **What Morgan Wants to See:**
 ```markdown
-# System Visualizer
+# VOPRA
 
 Microservice dependency visualization and health monitoring.
 
@@ -391,10 +391,10 @@ Microservice dependency visualization and health monitoring.
 
 ```bash
 # Option 1: npx (instant, demo mode)
-npx systemviz
+npx vopra
 
 # Option 2: Docker (production-ready)
-docker run -p 8080:8080 systemviz/systemviz
+docker run -p 8080:8080 vopra/vopra
 
 # Option 3: From source
 git clone ... && npm install && npm start
@@ -423,7 +423,7 @@ See [config reference](./docs/config.md)
 **Morgan's First Commands:**
 ```bash
 # Start server
-docker run -p 8080:8080 systemviz/systemviz
+docker run -p 8080:8080 vopra/vopra
 
 # Check API
 curl http://localhost:8080/api/services | jq
@@ -459,9 +459,9 @@ npx openapi-typescript openapi.json --output types.ts
 **Morgan Writes:**
 ```typescript
 // config.ts
-import { SystemVizConfig } from 'systemviz';
+import { VOPRAConfig } from 'vopra';
 
-export const config: SystemVizConfig = {
+export const config: VOPRAConfig = {
   services: [
     {
       id: 'user-service',
@@ -496,7 +496,7 @@ export const config: SystemVizConfig = {
 ```
 ┌────────────────────────────────────────────────────────────┐
 │                                                            │
-│  System Visualizer Installer                               │
+│  VOPRA Installer                               │
 │                                                            │
 │  Step 1 of 3: Choose Installation Method                   │
 │                                                            │
@@ -604,7 +604,7 @@ To fix this:
   2. [Second step]
   3. [Third step]
 
-Still stuck? https://systemviz.dev/docs/errors/[ERROR_CODE]
+Still stuck? https://vopra.dev/docs/errors/[ERROR_CODE]
 ```
 
 ---
@@ -623,25 +623,25 @@ To fix this:
      netstat -ano | findstr :8080 (Windows)
 
   2. Either stop that program, or use a different port:
-     npx systemviz start --port 3001
+     npx vopra start --port 3001
 
-Still stuck? https://systemviz.dev/docs/errors/PORT_IN_USE
+Still stuck? https://vopra.dev/docs/errors/PORT_IN_USE
 ```
 
 **Node Version:**
 ```
 ❌ Node.js 16 detected, but 18+ is required
 
-System Visualizer needs Node.js 18 or higher.
+VOPRA needs Node.js 18 or higher.
 
 To fix this:
   1. Check your version: node --version
   2. Update Node.js: https://nodejs.org/
      Or use nvm: nvm install 18 && nvm use 18
 
-  3. Try again: npx systemviz
+  3. Try again: npx vopra
 
-Still stuck? https://systemviz.dev/docs/errors/NODE_VERSION
+Still stuck? https://vopra.dev/docs/errors/NODE_VERSION
 ```
 
 **Service Not Reachable:**
@@ -658,12 +658,12 @@ To fix this:
 
   4. If using Docker, ensure ports are exposed
 
-Still stuck? https://systemviz.dev/docs/errors/CONNECTION_FAILED
+Still stuck? https://vopra.dev/docs/errors/CONNECTION_FAILED
 ```
 
 **Config Syntax Error:**
 ```
-❌ Invalid YAML in systemviz.yaml (line 5)
+❌ Invalid YAML in vopra.yaml (line 5)
 
 There's a syntax error in your config file.
 
@@ -676,9 +676,9 @@ Should be:
   name: my-service
 
 To validate your config:
-  npx systemviz validate
+  npx vopra validate
 
-Still stuck? https://systemviz.dev/docs/errors/CONFIG_SYNTAX
+Still stuck? https://vopra.dev/docs/errors/CONFIG_SYNTAX
 ```
 
 ---
@@ -717,7 +717,7 @@ Event: onboarding_completed
 
 | Minute | Jamie (Junior) | Alex (Vibe) | Morgan (Exp) | Taylor (Ops) |
 |--------|---------------|-------------|--------------|--------------|
-| 0-1 | `npx systemviz` | Click deploy button | `docker run` | Download installer |
+| 0-1 | `npx vopra` | Click deploy button | `docker run` | Download installer |
 | 1-2 | Watch loading | Wait for deploy | Check API | Run installer |
 | 2-3 | Dashboard opens | Dashboard opens | Generate types | Dashboard opens |
 | 3-5 | Take tour | Add service URL | Read OpenAPI | Add service via GUI |

@@ -1,4 +1,4 @@
-# System Visualizer v2 - Quick Start Implementation Spec
+# VOPRA v2 - Quick Start Implementation Spec
 
 > Transforming research into actual implementation requirements
 > Last updated: January 2026
@@ -9,7 +9,7 @@
 
 ### Current Quick Start
 ```bash
-cd system-visualizer-v2
+cd vopra-v2
 npm install ws
 node quick-start.js
 # Open http://localhost:8080
@@ -23,11 +23,11 @@ node quick-start.js
 
 ### Target Quick Start
 ```bash
-npx systemviz
+npx vopra
 # Auto-opens http://localhost:8080 with demo
 ```
 **Or with AI assistance:**
-> "Just run `npx systemviz` - that's it!"
+> "Just run `npx vopra` - that's it!"
 
 ---
 
@@ -35,7 +35,7 @@ npx systemviz
 
 ### Phase 1: npx Support (Critical)
 
-**Goal:** `npx systemviz` works with zero setup
+**Goal:** `npx vopra` works with zero setup
 
 **Files to Create/Modify:**
 
@@ -44,7 +44,7 @@ packages/
 ├── cli/
 │   ├── package.json          # Publishable to npm
 │   ├── bin/
-│   │   └── systemviz.js      # Entry point
+│   │   └── vopra.js      # Entry point
 │   └── src/
 │       ├── index.ts          # Main CLI
 │       ├── commands/
@@ -64,11 +64,11 @@ packages/
 **package.json for npm publishing:**
 ```json
 {
-  "name": "systemviz",
+  "name": "vopra",
   "version": "2.0.0",
   "description": "See your microservices. Find problems fast.",
   "bin": {
-    "systemviz": "./bin/systemviz.js"
+    "vopra": "./bin/vopra.js"
   },
   "files": [
     "bin",
@@ -94,7 +94,7 @@ packages/
 
 1. **Zero-arg works:**
 ```bash
-npx systemviz
+npx vopra
 # No config? → Start demo mode
 # Config exists? → Use it
 ```
@@ -159,7 +159,7 @@ async function openBrowser(url: string): Promise<void> {
 import inquirer from 'inquirer';
 
 async function runInitWizard(): Promise<void> {
-  console.log('\n  🔍 System Visualizer Setup\n');
+  console.log('\n  🔍 VOPRA Setup\n');
 
   const answers = await inquirer.prompt([
     {
@@ -206,12 +206,12 @@ async function runInitWizard(): Promise<void> {
   const config = generateConfig(answers);
 
   // Write file
-  await writeConfig('systemviz.yaml', config);
+  await writeConfig('vopra.yaml', config);
 
-  console.log('\n  ✓ Created systemviz.yaml\n');
+  console.log('\n  ✓ Created vopra.yaml\n');
   console.log('  Next steps:');
-  console.log('    1. Edit systemviz.yaml to add more services');
-  console.log('    2. Run: systemviz start\n');
+  console.log('    1. Edit vopra.yaml to add more services');
+  console.log('    2. Run: vopra start\n');
 }
 ```
 
@@ -266,7 +266,7 @@ async function addService(): Promise<void> {
   ]);
 
   // Load existing config
-  const config = await loadConfig('systemviz.yaml');
+  const config = await loadConfig('vopra.yaml');
 
   // Add service
   config.services.push({
@@ -281,9 +281,9 @@ async function addService(): Promise<void> {
   });
 
   // Save
-  await writeConfig('systemviz.yaml', config);
+  await writeConfig('vopra.yaml', config);
 
-  console.log(`\n  ✓ Added ${answers.name} to systemviz.yaml\n`);
+  console.log(`\n  ✓ Added ${answers.name} to vopra.yaml\n`);
 }
 ```
 
@@ -310,9 +310,9 @@ const ERROR_TEMPLATES: Record<string, FormattedError> = {
     message: 'Port {port} is already in use',
     fix: [
       'Find what\'s using the port: lsof -i :{port}',
-      'Use a different port: systemviz start --port 3001'
+      'Use a different port: vopra start --port 3001'
     ],
-    link: 'https://systemviz.dev/docs/errors/PORT_IN_USE'
+    link: 'https://vopra.dev/docs/errors/PORT_IN_USE'
   },
 
   NODE_VERSION: {
@@ -322,7 +322,7 @@ const ERROR_TEMPLATES: Record<string, FormattedError> = {
       'Update Node.js: https://nodejs.org/',
       'Or use nvm: nvm install 18 && nvm use 18'
     ],
-    link: 'https://systemviz.dev/docs/errors/NODE_VERSION'
+    link: 'https://vopra.dev/docs/errors/NODE_VERSION'
   },
 
   CONFIG_SYNTAX: {
@@ -331,9 +331,9 @@ const ERROR_TEMPLATES: Record<string, FormattedError> = {
     details: 'Line {line}: {problem}',
     fix: [
       'Check indentation (use 2 spaces)',
-      'Validate: systemviz check'
+      'Validate: vopra check'
     ],
-    link: 'https://systemviz.dev/docs/errors/CONFIG_SYNTAX'
+    link: 'https://vopra.dev/docs/errors/CONFIG_SYNTAX'
   },
 
   SERVICE_UNREACHABLE: {
@@ -344,7 +344,7 @@ const ERROR_TEMPLATES: Record<string, FormattedError> = {
       'Check host and port are correct',
       'Test manually: curl http://{host}:{port}/health'
     ],
-    link: 'https://systemviz.dev/docs/errors/SERVICE_UNREACHABLE'
+    link: 'https://vopra.dev/docs/errors/SERVICE_UNREACHABLE'
   }
 };
 
@@ -352,7 +352,7 @@ export function formatError(type: string, context: Record<string, any>): void {
   const template = ERROR_TEMPLATES[type] || {
     type: 'UNKNOWN',
     message: context.message || 'An unknown error occurred',
-    link: 'https://systemviz.dev/docs/errors'
+    link: 'https://vopra.dev/docs/errors'
   };
 
   // Replace placeholders
@@ -407,7 +407,7 @@ import ora from 'ora';
 export function showBanner(): void {
   console.log(`
   ${chalk.cyan('╔═══════════════════════════════════════════════════════════╗')}
-  ${chalk.cyan('║')}      ${chalk.bold('🔍 System Visualizer')} v${VERSION}                        ${chalk.cyan('║')}
+  ${chalk.cyan('║')}      ${chalk.bold('🔍 VOPRA')} v${VERSION}                        ${chalk.cyan('║')}
   ${chalk.cyan('╚═══════════════════════════════════════════════════════════╝')}
 `);
 }
@@ -482,7 +482,7 @@ interface TourStep {
 
 const TOUR_STEPS: TourStep[] = [
   {
-    title: '👋 Welcome to System Visualizer!',
+    title: '👋 Welcome to VOPRA!',
     description: 'This is your system map. Each box represents a service in your architecture.',
   },
   {
@@ -506,7 +506,7 @@ const TOUR_STEPS: TourStep[] = [
   },
   {
     title: '✨ You\'re ready!',
-    description: 'Run "systemviz init" to add your own services.',
+    description: 'Run "vopra init" to add your own services.',
   },
 ];
 
@@ -679,24 +679,24 @@ const COMMON_PORTS = [
 
 ### P0: Must Have for Launch
 
-- [ ] `npx systemviz` works (package published to npm)
+- [ ] `npx vopra` works (package published to npm)
 - [ ] Zero-config starts demo mode
 - [ ] Auto-opens browser
 - [ ] Error messages include fix instructions
 - [ ] Basic welcome tour on first dashboard visit
-- [ ] `systemviz init` interactive wizard
+- [ ] `vopra init` interactive wizard
 
 ### P1: Should Have
 
-- [ ] `systemviz add` interactive wizard
-- [ ] `systemviz check` with helpful output
-- [ ] `systemviz discover --docker`
+- [ ] `vopra add` interactive wizard
+- [ ] `vopra check` with helpful output
+- [ ] `vopra discover --docker`
 - [ ] Port conflict auto-resolution
 - [ ] Better progress indicators
 
 ### P2: Nice to Have
 
-- [ ] `systemviz discover --ports`
+- [ ] `vopra discover --ports`
 - [ ] One-click deploy buttons (Railway, Render)
 - [ ] Config templates
 - [ ] Typo suggestions for commands
@@ -709,8 +709,8 @@ const COMMON_PORTS = [
 
 | Scenario | Expected Result | Test |
 |----------|-----------------|------|
-| `npx systemviz` (no config) | Demo mode, opens browser | Manual |
-| `npx systemviz` (with config) | Uses config, opens browser | Manual |
+| `npx vopra` (no config) | Demo mode, opens browser | Manual |
+| `npx vopra` (with config) | Uses config, opens browser | Manual |
 | Port 8080 in use | Finds next available port | Manual |
 | Node < 18 | Helpful error with fix | Manual |
 | First time user | Sees welcome tour | Manual |

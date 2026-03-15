@@ -1,4 +1,4 @@
-# System Visualizer v2 - Developer Journey Map
+# VOPRA v2 - Developer Journey Map
 
 > From "What is this?" to "I'm telling everyone about this"
 > Last updated: January 2026
@@ -10,7 +10,7 @@
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │                         DISCOVERY                                    │
-│                    "What is System Visualizer?"                      │
+│                    "What is VOPRA?"                      │
 │                         100% enter                                   │
 └─────────────────────────────────────────────────────────────────────┘
                                  │
@@ -63,7 +63,7 @@
 
 ## Stage 1: DISCOVERY
 
-### "What is System Visualizer?"
+### "What is VOPRA?"
 
 **Duration:** 30 seconds - 5 minutes
 **Goal:** Understand value proposition quickly
@@ -118,7 +118,7 @@
 
 **README First Screen (Before Scroll):**
 ```markdown
-# System Visualizer
+# VOPRA
 
 See your microservices. Find problems fast.
 
@@ -126,7 +126,7 @@ See your microservices. Find problems fast.
 
 🚀 One command to start:
 ```bash
-npx systemviz start
+npx vopra start
 ```
 
 Then open http://localhost:8080
@@ -213,9 +213,9 @@ Works with:
 
 **Comparison Page:**
 ```markdown
-## System Visualizer vs Alternatives
+## VOPRA vs Alternatives
 
-| Feature | System Visualizer | Grafana | Datadog |
+| Feature | VOPRA | Grafana | Datadog |
 |---------|------------------|---------|---------|
 | Setup Time | 30 seconds | 30+ minutes | 15 minutes |
 | Pricing | Free / $X | Free / $$ | $$$$ |
@@ -275,10 +275,10 @@ Works with:
 #### The Perfect First Run Experience
 
 ```
-$ npx systemviz start
+$ npx vopra start
 
   ╔═══════════════════════════════════════════════════════════╗
-  ║      🔍 System Visualizer v2.0                            ║
+  ║      🔍 VOPRA v2.0                            ║
   ╚═══════════════════════════════════════════════════════════╝
 
   ⠋ Checking requirements...
@@ -300,7 +300,7 @@ $ npx systemviz start
   ════════════════════════════════════════════════════════════
 
   Demo mode is active. To add your real services:
-     systemviz init
+     vopra init
 
   Press Ctrl+C to stop
 ```
@@ -320,9 +320,9 @@ Error: EADDRINUSE
 
   To fix this, either:
     1. Stop the other process: lsof -i :8080
-    2. Use a different port: npx systemviz start --port 3000
+    2. Use a different port: npx vopra start --port 3000
 
-  Need help? https://systemviz.dev/docs/troubleshooting#port-in-use
+  Need help? https://vopra.dev/docs/troubleshooting#port-in-use
 ```
 
 ---
@@ -429,7 +429,7 @@ Error: EADDRINUSE
 | "Config syntax is confusing" | 72% | → Config generator tool |
 | "Don't know my service URLs" | 65% | → Auto-discovery option |
 | "YAML indentation errors" | 62% | → Validate before start |
-| "Can't test if config is right" | 58% | → `systemviz validate` |
+| "Can't test if config is right" | 58% | → `vopra validate` |
 | "Want to start with one service" | 55% | → Progressive config |
 
 ---
@@ -439,21 +439,21 @@ Error: EADDRINUSE
 ```
 Option A: Manual Config (Traditional)
 ──────────────────────────────────────
-$ systemviz init
+$ vopra init
 
 ? What's your first service called? › my-api
 ? What host is it running on? › localhost
 ? What port? › 3000
 ? Does it have a health endpoint? › /health
 
-✓ Created systemviz.yaml with 1 service
+✓ Created vopra.yaml with 1 service
 
-$ systemviz start
+$ vopra start
 → Dashboard shows your service!
 
 Option B: Auto-Discovery (Easy Mode)
 ──────────────────────────────────────
-$ systemviz discover
+$ vopra discover
 
   🔍 Scanning for services...
 
@@ -466,7 +466,7 @@ $ systemviz discover
 
 Option C: Docker Discovery (Zero Config)
 ──────────────────────────────────────
-$ systemviz start --docker
+$ vopra start --docker
 
   🐳 Scanning Docker containers...
 
@@ -531,7 +531,7 @@ $ systemviz start --docker
 
 ### Vercel / Railway / Render (Vibe Coder Friendly)
 
-[![Deploy to Railway](button)](https://railway.app/template/systemviz)
+[![Deploy to Railway](button)](https://railway.app/template/vopra)
 [![Deploy to Render](button)](https://render.com/deploy?repo=...)
 
 Click button → Running in 2 minutes
@@ -541,22 +541,22 @@ Click button → Running in 2 minutes
 ```bash
 docker run -p 8080:8080 \
   -e CONFIG_URL=https://your-config.yaml \
-  systemviz/systemviz:latest
+  vopra/vopra:latest
 ```
 
 ### Kubernetes (Enterprise)
 
 ```bash
-helm repo add systemviz https://charts.systemviz.dev
-helm install systemviz systemviz/systemviz \
+helm repo add vopra https://charts.vopra.dev
+helm install vopra vopra/vopra \
   --set config.file=/path/to/config.yaml
 ```
 
 ### DIY / From Source (Experienced Dev)
 
 ```bash
-git clone https://github.com/systemviz/systemviz
-cd systemviz && npm install && npm start
+git clone https://github.com/vopra/vopra
+cd vopra && npm install && npm start
 ```
 ```
 
@@ -585,11 +585,11 @@ cd systemviz && npm install && npm start
 #### DX for Advocacy
 
 ```markdown
-## Share System Visualizer
+## Share VOPRA
 
 📸 Take a screenshot: Press `S` in dashboard
-📤 Share config: `systemviz export --public`
-🎥 Record demo: `systemviz demo --record`
+📤 Share config: `vopra export --public`
+🎥 Record demo: `vopra demo --record`
 📊 Get stats: "We monitor X services, caught Y issues"
 
 ## Contribute
@@ -609,7 +609,7 @@ cd systemviz && npm install && npm start
 | Moment | Stage | What Happens | Target |
 |--------|-------|--------------|--------|
 | **1. First Impression** | Discovery | README scan | <30 sec to understand |
-| **2. First Command** | First Run | `npx systemviz start` | <60 sec to dashboard |
+| **2. First Command** | First Run | `npx vopra start` | <60 sec to dashboard |
 | **3. First Error** | First Run | Something goes wrong | Helpful error + fix |
 | **4. Aha Moment** | First Value | Click service, see deps | <3 min to "wow" |
 | **5. First Real Service** | Integration | Add their own service | <10 min to working |

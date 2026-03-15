@@ -1,7 +1,7 @@
 {
-  "name": "system-visualizer",
+  "name": "vopra",
   "version": "2.0.0",
-  "description": "dbdiagram.io-style system monitoring with Grafana-like health checks",
+  "description": "VOPRA - Visual DevOps Infrastructure monitoring with Grafana-like health checks",
   "private": true,
   "workspaces": [
     "packages/*"
@@ -18,7 +18,12 @@
     "build:cli": "cd packages/cli && npm run build",
     "start": "node packages/server/dist/index.js",
     "observe": "node packages/observer/dist/index.js",
-    "quick-start": "node quick-start.js"
+    "quick-start": "node quick-start.js",
+    "docker:build": "docker build -t vopra .",
+    "docker:run": "docker run -p 8080:8080 vopra",
+    "docker:up": "docker compose up -d vopra",
+    "docker:down": "docker compose down",
+    "docker:dev": "docker compose --profile dev up vopra-dev"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
@@ -36,7 +41,7 @@
     "grafana",
     "dbdiagram"
   ],
-  "author": "System Visualizer Team",
+  "author": "VOPRA Team",
   "license": "MIT",
   "dependencies": {
     "ws": "^8.19.0"

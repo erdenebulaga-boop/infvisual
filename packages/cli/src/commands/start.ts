@@ -1,12 +1,13 @@
 /**
  * Start Command
- * Starts the System Visualizer server
+ * Starts the VOPRA server
  */
 
 import { existsSync } from 'fs';
 import { resolve } from 'path';
 import open from 'open';
 import detectPort from 'detect-port';
+import inquirer from 'inquirer';
 import { startServer } from '../server/embedded-server.js';
 import { banner, successBox, nextSteps, style } from '../ui/colors.js';
 import { withSpinner, log } from '../ui/spinner.js';
@@ -17,6 +18,7 @@ export interface StartOptions {
   config?: string;
   demo?: boolean;
   open?: boolean;
+  gateway?: boolean;
 }
 
 /**
@@ -40,12 +42,12 @@ function findConfigFile(specified?: string): string | null {
 
   // Look for default config files
   const defaultPaths = [
-    'systemviz.yaml',
-    'systemviz.yml',
-    'systemviz.json',
-    '.systemviz.yaml',
-    '.systemviz.yml',
-    '.systemviz.json',
+    'vopra.yaml',
+    'vopra.yml',
+    'vopra.json',
+    '.vopra.yaml',
+    '.vopra.yml',
+    '.vopra.json',
   ];
 
   for (const configPath of defaultPaths) {
@@ -63,7 +65,7 @@ function findConfigFile(specified?: string): string | null {
 export async function startCommand(options: StartOptions): Promise<void> {
   try {
     // Show banner
-    console.log(banner('System Visualizer', 'See your microservices. Find problems fast.'));
+    console.log(banner('VOPRA', 'See your microservices. Find problems fast.'));
     console.log('');
 
     // Find available port
@@ -85,16 +87,32 @@ export async function startCommand(options: StartOptions): Promise<void> {
 
     if (!configPath && !options.demo) {
       log.info('No config found, starting in demo mode');
-      log.dim('To add your services, run: systemviz init');
+      log.dim('To add your services, run: vopra init');
       demoMode = true;
     } else if (configPath) {
       log.success(`Using config: ${style.path(configPath)}`);
     }
 
+    // Prompt for Cloudflare API token if --gateway flag is set
+    let cloudflareToken: string | undefined;
+    if (options.gateway) {
+      const { token } = await inquirer.prompt([
+        {
+          type: 'password',
+          name: 'token',
+          message: 'Enter your Cloudflare API token:',
+          mask: '*',
+          validate: (input: string) => input.trim().length > 0 || 'API token is required',
+        },
+      ]);
+      cloudflareToken = token;
+      log.success('Cloudflare API token configured');
+    }
+
     // Start server
     const serverInstance = await withSpinner(
       'Starting server...',
-      async () => startServer({ port, demoMode, configPath: configPath || undefined }),
+      async () => startServer({ port, demoMode, configPath: configPath || undefined, cloudflareToken }),
       'Server started'
     );
 
@@ -121,7 +139,7 @@ export async function startCommand(options: StartOptions): Promise<void> {
       console.log(nextSteps([
         'Click any service to see its details',
         'Drag services to organize your map',
-        `Add your services: ${style.command('systemviz init')}`,
+        `Add your services: ${style.command('vopra init')}`,
       ]));
     }
 

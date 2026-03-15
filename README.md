@@ -1,4 +1,4 @@
-# System Visualizer v2
+# VOPRA v2
 
 > **dbdiagram.io-style visualization** + **Grafana-style health monitoring** for your microservices
 
@@ -7,7 +7,7 @@
 
 ## Overview
 
-System Visualizer v2 provides a real-time dashboard for visualizing and monitoring your microservices architecture. It combines the clean visual style of dbdiagram.io (boxes with relationship lines) with Grafana-style health monitoring (metrics, alerts, and real-time updates).
+VOPRA v2 provides a real-time dashboard for visualizing and monitoring your microservices architecture. It combines the clean visual style of dbdiagram.io (boxes with relationship lines) with Grafana-style health monitoring (metrics, alerts, and real-time updates).
 
 ### Key Features
 
@@ -26,7 +26,7 @@ System Visualizer v2 provides a real-time dashboard for visualizing and monitori
 Run immediately without building (uses standalone server):
 
 ```bash
-cd system-visualizer-v2
+cd vopra-v2
 node quick-start.js
 ```
 
@@ -54,12 +54,12 @@ View the dashboard with simulated services:
 ```bash
 node quick-start.js
 # or
-npx systemviz demo
+npx vopra demo
 ```
 
 ### With Configuration
 
-1. Create a config file (`systemviz.yaml` or `systemviz.json`):
+1. Create a config file (`vopra.yaml` or `vopra.json`):
 
 ```yaml
 version: "1.0"
@@ -100,9 +100,9 @@ relations:
 2. Start with your config:
 
 ```bash
-node quick-start.js --config systemviz.yaml
+node quick-start.js --config vopra.yaml
 # or
-npx systemviz start -c systemviz.yaml
+npx vopra start -c vopra.yaml
 ```
 
 ## Configuration Reference
@@ -179,12 +179,12 @@ Connect to `ws://localhost:8080` for real-time updates:
 ## Project Structure
 
 ```
-system-visualizer-v2/
+vopra-v2/
 ├── quick-start.js          # Zero-build standalone server
 ├── package.json            # Root package (workspaces)
 ├── examples/               # Example configurations
-│   ├── systemviz.json
-│   └── systemviz.yaml
+│   ├── vopra.json
+│   └── vopra.yaml
 └── packages/
     ├── shared/             # Shared types & config
     ├── observer/           # Health check agent
@@ -197,22 +197,22 @@ system-visualizer-v2/
 
 ```bash
 # Start the dashboard
-systemviz start [-p PORT] [-c CONFIG]
+vopra start [-p PORT] [-c CONFIG]
 
 # Run demo mode
-systemviz demo
+vopra demo
 
 # Initialize a new config file
-systemviz init [--format yaml|json]
+vopra init [--format yaml|json]
 
 # Validate configuration
-systemviz validate <config-file>
+vopra validate <config-file>
 
 # Check status of running system
-systemviz status
+vopra status
 
 # Export current layout
-systemviz export [-o output.json]
+vopra export [-o output.json]
 ```
 
 ## Dashboard Features

@@ -1,5 +1,5 @@
 // ============================================
-// Port Scanner - Discover services by scanning ports
+// VOPRA Port Scanner - Discover services by scanning ports
 // ============================================
 
 import * as net from 'net';
@@ -9,7 +9,7 @@ import {
   ProtocolType,
   DEFAULT_METRICS,
   generateId,
-} from '@system-visualizer/shared';
+} from '@vopra/shared';
 
 export interface PortScanResult {
   port: number;

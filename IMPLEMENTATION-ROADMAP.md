@@ -1,4 +1,4 @@
-# System Visualizer v2 - Implementation Roadmap
+# VOPRA v2 - Implementation Roadmap
 
 > Transforming UX/DX research into a sellable product
 > Created: January 2026
@@ -39,21 +39,21 @@
 
 ## Phase 1: Foundation (Week 1-2)
 
-### Goal: `npx systemviz` works flawlessly
+### Goal: `npx vopra` works flawlessly
 
 #### 1.1 NPM Package Setup
 - [ ] Create publishable npm package structure
 - [ ] Set up package.json with correct bin entries
 - [ ] Configure build pipeline (TypeScript → JS)
 - [ ] Test `npm link` locally
-- [ ] Publish to npm as `systemviz`
+- [ ] Publish to npm as `vopra`
 
 **Files to create/modify:**
 ```
 packages/cli/
 ├── package.json          # npm publishable config
 ├── bin/
-│   └── systemviz.js      # Entry point (#!/usr/bin/env node)
+│   └── vopra.js      # Entry point (#!/usr/bin/env node)
 ├── src/
 │   ├── index.ts          # Main CLI entry
 │   └── commands/
@@ -129,7 +129,7 @@ showSuccessMessage(port);
 6. "Ready to add your services!"
 
 #### 2.2 Interactive Init Wizard
-- [ ] `systemviz init` command with prompts
+- [ ] `vopra init` command with prompts
 - [ ] Template selection (basic, microservices, empty)
 - [ ] Service configuration questions
 - [ ] Generate valid YAML config
@@ -142,13 +142,13 @@ Template? → Service name? → Host? → Port? → Health path?
 ```
 
 #### 2.3 Add Service Wizard
-- [ ] `systemviz add service` command
+- [ ] `vopra add service` command
 - [ ] Interactive prompts for service details
 - [ ] Append to existing config
 - [ ] Validate before saving
 
 #### 2.4 Config Validation
-- [ ] `systemviz check` command
+- [ ] `vopra check` command
 - [ ] Validate YAML syntax
 - [ ] Check for required fields
 - [ ] Test service connections
@@ -162,7 +162,7 @@ Template? → Service name? → Host? → Port? → Health path?
 
 #### 3.1 Docker Support
 - [ ] Create official Dockerfile
-- [ ] Publish to Docker Hub as `systemviz/systemviz`
+- [ ] Publish to Docker Hub as `vopra/vopra`
 - [ ] Support environment variable config
 - [ ] Docker Compose example
 - [ ] Auto-discovery of Docker containers
@@ -171,7 +171,7 @@ Template? → Service name? → Host? → Port? → Health path?
 ```bash
 docker run -p 8080:8080 \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  systemviz/systemviz
+  vopra/vopra
 ```
 
 #### 3.2 One-Click Deploy Templates
@@ -281,7 +281,7 @@ docker run -p 8080:8080 \
 | 4 | Error handling system + templates | Dev |
 | 5 | Progress indicators, polish output | Dev |
 
-**Deliverable:** `npx systemviz` works with demo mode
+**Deliverable:** `npx vopra` works with demo mode
 
 ### Week 2: Error Handling & Config
 

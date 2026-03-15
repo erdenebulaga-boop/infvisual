@@ -1,0 +1,38 @@
+services:
+  vopra:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      - NODE_ENV=production
+      - PORT=8080
+    restart: unless-stopped
+    # Mount Docker socket for container discovery (optional)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  # --- Dev mode: hot reload for both server and web ---
+  vopra-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    ports:
+      - "${PORT:-8080}:8080"
+      - "5173:5173"
+    environment:
+      - NODE_ENV=development
+      - PORT=8080
+    volumes:
+      - ./packages:/app/packages
+      - /app/node_modules
+      - /app/packages/shared/node_modules
+      - /app/packages/server/node_modules
+      - /app/packages/web/node_modules
+      - /app/packages/observer/node_modules
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    command: npm run dev
+    profiles:
+      - dev

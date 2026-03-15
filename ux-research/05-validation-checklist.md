@@ -1,4 +1,4 @@
-# System Visualizer v2 - UX Research Validation Checklist
+# VOPRA v2 - UX Research Validation Checklist
 
 > Ensuring research quality meets professional standards
 > Last updated: January 2026
@@ -81,7 +81,7 @@
 | Needs instant understanding | Default to overview mode | ✅ Yes - specific mode |
 | Skeptical of new tools | Zero-config demo in 30 sec | ✅ Yes - measurable |
 | Values reliability | Handle 100+ services | ✅ Yes - performance target |
-| Prefers CLI | Provide systemviz CLI | ✅ Yes - feature |
+| Prefers CLI | Provide vopra CLI | ✅ Yes - feature |
 | Alert fatigue | Smart deduplication | ✅ Yes - feature |
 | Cost-conscious | Flat pricing, free tier | ✅ Yes - pricing model |
 | Needs embeddable UI | React component library | ✅ Yes - deliverable |
@@ -340,7 +340,7 @@
 
 ## Certification
 
-This UX research package for System Visualizer v2 meets professional standards for:
+This UX research package for VOPRA v2 meets professional standards for:
 
 - ✅ Data-driven persona generation
 - ✅ Evidence-based journey mapping

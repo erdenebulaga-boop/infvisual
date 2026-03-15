@@ -1,4 +1,4 @@
-# System Visualizer v2 - Integration Guides
+# VOPRA v2 - Integration Guides
 
 > Copy-paste ready guides for common platforms and use cases
 > Last updated: January 2026
@@ -20,7 +20,7 @@ Every integration guide follows this structure:
 
 ### 1. Vercel
 
-**What You'll Get:** System Visualizer dashboard for your Vercel project
+**What You'll Get:** VOPRA dashboard for your Vercel project
 
 **Prerequisites:**
 ```bash
@@ -35,21 +35,21 @@ vercel --version
 
 ```bash
 # 1. Clone the template
-git clone https://github.com/systemviz/vercel-template systemviz
-cd systemviz
+git clone https://github.com/vopra/vercel-template vopra
+cd vopra
 
 # 2. Deploy to Vercel
 vercel
 
 # 3. Open your dashboard
-# Vercel will give you a URL like: https://systemviz-xxx.vercel.app
+# Vercel will give you a URL like: https://vopra-xxx.vercel.app
 ```
 
 **Configure Your Services:**
 
-Create or edit `systemviz.yaml`:
+Create or edit `vopra.yaml`:
 ```yaml
-# systemviz.yaml
+# vopra.yaml
 version: "1.0"
 services:
   - id: my-app
@@ -85,7 +85,7 @@ services:
 
 ### 2. Railway
 
-**What You'll Get:** System Visualizer running on Railway with auto-discovery
+**What You'll Get:** VOPRA running on Railway with auto-discovery
 
 **Prerequisites:**
 ```bash
@@ -97,11 +97,11 @@ railway --version
 
 ```bash
 # 1. Create from template (one click!)
-# Go to: https://railway.app/template/systemviz
+# Go to: https://railway.app/template/vopra
 # Click "Deploy Now"
 
 # OR from CLI:
-railway init --template systemviz
+railway init --template vopra
 
 # 2. Link your existing project
 railway link
@@ -112,11 +112,11 @@ railway variables set RAILWAY_DISCOVER=true
 
 **Auto-Discovery:**
 
-Railway services are automatically discovered! Just deploy System Visualizer to the same Railway project and it will find your other services.
+Railway services are automatically discovered! Just deploy VOPRA to the same Railway project and it will find your other services.
 
 **Manual Config (if needed):**
 ```yaml
-# systemviz.yaml
+# vopra.yaml
 services:
   - id: api
     name: API Server
@@ -140,7 +140,7 @@ railway open  # Opens your dashboard
 
 ### 3. Render
 
-**What You'll Get:** System Visualizer on Render with Blueprint deployment
+**What You'll Get:** VOPRA on Render with Blueprint deployment
 
 **Steps:**
 
@@ -149,13 +149,13 @@ railway open  # Opens your dashboard
 # render.yaml
 services:
   - type: web
-    name: systemviz
+    name: vopra
     env: node
     buildCommand: npm install
-    startCommand: npx systemviz start --port $PORT
+    startCommand: npx vopra start --port $PORT
     envVars:
       - key: CONFIG_URL
-        value: https://raw.githubusercontent.com/you/repo/main/systemviz.yaml
+        value: https://raw.githubusercontent.com/you/repo/main/vopra.yaml
 ```
 
 ```bash
@@ -175,7 +175,7 @@ services:
 
 ### 4. Docker Compose
 
-**What You'll Get:** System Visualizer with automatic Docker container discovery
+**What You'll Get:** VOPRA with automatic Docker container discovery
 
 **Steps:**
 
@@ -194,9 +194,9 @@ services:
     ports:
       - "5432:5432"
 
-  # Add System Visualizer
-  systemviz:
-    image: systemviz/systemviz:latest
+  # Add VOPRA
+  vopra:
+    image: vopra/vopra:latest
     ports:
       - "8080:8080"
     volumes:
@@ -223,22 +223,22 @@ curl http://localhost:8080/api/services
 
 ### 5. Kubernetes / Helm
 
-**What You'll Get:** System Visualizer in your K8s cluster with service discovery
+**What You'll Get:** VOPRA in your K8s cluster with service discovery
 
 **Steps:**
 
 ```bash
 # 1. Add the Helm repo
-helm repo add systemviz https://charts.systemviz.dev
+helm repo add vopra https://charts.vopra.dev
 helm repo update
 
 # 2. Install
-helm install systemviz systemviz/systemviz \
+helm install vopra vopra/vopra \
   --namespace monitoring \
   --create-namespace \
   --set discovery.kubernetes=true \
   --set ingress.enabled=true \
-  --set ingress.host=systemviz.your-domain.com
+  --set ingress.host=vopra.your-domain.com
 
 # 3. Check it's running
 kubectl get pods -n monitoring
@@ -258,10 +258,10 @@ discovery:
 
 ingress:
   enabled: true
-  host: systemviz.your-domain.com
+  host: vopra.your-domain.com
   tls:
     enabled: true
-    secretName: systemviz-tls
+    secretName: vopra-tls
 
 config:
   alerting:
@@ -280,7 +280,7 @@ resources:
 **Verify:**
 ```bash
 # Port forward to test locally
-kubectl port-forward svc/systemviz 8080:80 -n monitoring
+kubectl port-forward svc/vopra 8080:80 -n monitoring
 open http://localhost:8080
 ```
 
@@ -290,7 +290,7 @@ open http://localhost:8080
 
 ### 6. Next.js
 
-**What You'll Get:** Health endpoint + System Visualizer integration
+**What You'll Get:** Health endpoint + VOPRA integration
 
 **Steps:**
 
@@ -317,8 +317,8 @@ export async function GET() {
 ```
 
 ```yaml
-# 2. Configure System Visualizer
-# systemviz.yaml
+# 2. Configure VOPRA
+# vopra.yaml
 services:
   - id: nextjs-app
     name: My Next.js App
@@ -333,8 +333,8 @@ services:
 # Test health endpoint
 curl http://localhost:3000/api/health
 
-# Start System Visualizer
-npx systemviz start
+# Start VOPRA
+npx vopra start
 ```
 
 ---
@@ -378,7 +378,7 @@ app.listen(3000);
 
 ```yaml
 # 2. Configure
-# systemviz.yaml
+# vopra.yaml
 services:
   - id: express-api
     name: Express API
@@ -420,7 +420,7 @@ def health_check():
 
 ```yaml
 # 2. Configure
-# systemviz.yaml
+# vopra.yaml
 services:
   - id: fastapi-service
     name: FastAPI Service
@@ -476,7 +476,7 @@ func main() {
 
 ```yaml
 # 2. Configure
-# systemviz.yaml
+# vopra.yaml
 services:
   - id: go-service
     name: Go Service
@@ -500,8 +500,8 @@ services:
 # 1. Create Slack Incoming Webhook
 # Go to: https://api.slack.com/apps → Create App → Incoming Webhooks
 
-# 2. Configure System Visualizer
-# systemviz.yaml
+# 2. Configure VOPRA
+# vopra.yaml
 alerting:
   slack:
     webhookUrl: "<YOUR_SLACK_WEBHOOK_URL>"
@@ -545,7 +545,7 @@ Last Healthy: 5 minutes ago
 # Go to: Services → Your Service → Integrations → Add Events API v2
 
 # 2. Configure
-# systemviz.yaml
+# vopra.yaml
 alerting:
   pagerduty:
     routingKey: your-integration-key-here
@@ -574,7 +574,7 @@ alerts:
 # Server Settings → Integrations → Webhooks → New Webhook
 
 # 2. Configure
-# systemviz.yaml
+# vopra.yaml
 alerting:
   discord:
     webhookUrl: https://discord.com/api/webhooks/xxx/yyy
@@ -599,7 +599,7 @@ alerts:
 **Steps:**
 
 ```yaml
-# systemviz.yaml
+# vopra.yaml
 alerting:
   email:
     smtp:
@@ -630,19 +630,19 @@ alerts:
 
 ### 14. GitHub Actions
 
-**What You'll Get:** Deploy System Visualizer on push
+**What You'll Get:** Deploy VOPRA on push
 
 **Steps:**
 
 ```yaml
-# .github/workflows/systemviz.yml
-name: Deploy System Visualizer
+# .github/workflows/vopra.yml
+name: Deploy VOPRA
 
 on:
   push:
     branches: [main]
     paths:
-      - 'systemviz.yaml'
+      - 'vopra.yaml'
 
 jobs:
   deploy:
@@ -664,7 +664,7 @@ name: Validate Config
 on:
   pull_request:
     paths:
-      - 'systemviz.yaml'
+      - 'vopra.yaml'
 
 jobs:
   validate:
@@ -672,8 +672,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate System Visualizer Config
-        run: npx systemviz check --config-only
+      - name: Validate VOPRA Config
+        run: npx vopra check --config-only
 ```
 
 ---
@@ -694,10 +694,10 @@ validate:
   stage: validate
   image: node:20
   script:
-    - npx systemviz check --config-only
+    - npx vopra check --config-only
   only:
     changes:
-      - systemviz.yaml
+      - vopra.yaml
 
 deploy:
   stage: deploy
@@ -705,7 +705,7 @@ deploy:
   services:
     - docker:dind
   script:
-    - docker build -t systemviz .
+    - docker build -t vopra .
     - docker push $CI_REGISTRY_IMAGE:latest
   only:
     - main
@@ -717,12 +717,12 @@ deploy:
 
 ### 16. Prometheus (Export Metrics)
 
-**What You'll Get:** System Visualizer metrics in Prometheus format
+**What You'll Get:** VOPRA metrics in Prometheus format
 
 **Steps:**
 
 ```yaml
-# systemviz.yaml
+# vopra.yaml
 prometheus:
   enabled: true
   path: /metrics
@@ -732,7 +732,7 @@ prometheus:
 ```yaml
 # prometheus.yml
 scrape_configs:
-  - job_name: 'systemviz'
+  - job_name: 'vopra'
     static_configs:
       - targets: ['localhost:9090']
     scrape_interval: 30s
@@ -741,30 +741,30 @@ scrape_configs:
 **Available Metrics:**
 ```
 # Service health
-systemviz_service_status{service="api-gateway"} 1
-systemviz_service_response_time_ms{service="api-gateway"} 45
-systemviz_service_error_rate{service="api-gateway"} 0.01
+vopra_service_status{service="api-gateway"} 1
+vopra_service_response_time_ms{service="api-gateway"} 45
+vopra_service_error_rate{service="api-gateway"} 0.01
 
 # Alerts
-systemviz_alerts_active_total 2
-systemviz_alerts_acknowledged_total 5
+vopra_alerts_active_total 2
+vopra_alerts_acknowledged_total 5
 ```
 
 ---
 
 ### 17. Grafana Dashboard
 
-**What You'll Get:** Pre-built Grafana dashboard for System Visualizer
+**What You'll Get:** Pre-built Grafana dashboard for VOPRA
 
 **Steps:**
 
 ```bash
 # 1. Import dashboard
 # Go to Grafana → Dashboards → Import
-# Enter ID: 12345 (System Visualizer Dashboard)
+# Enter ID: 12345 (VOPRA Dashboard)
 
 # Or import JSON directly from:
-# https://systemviz.dev/grafana-dashboard.json
+# https://vopra.dev/grafana-dashboard.json
 ```
 
 **Dashboard Panels:**
@@ -780,26 +780,26 @@ systemviz_alerts_acknowledged_total 5
 
 ### 18. Backstage Plugin
 
-**What You'll Get:** System Visualizer embedded in your Backstage portal
+**What You'll Get:** VOPRA embedded in your Backstage portal
 
 **Steps:**
 
 ```bash
 # 1. Install plugin
 cd packages/app
-yarn add @systemviz/backstage-plugin
+yarn add @vopra/backstage-plugin
 ```
 
 ```tsx
 // 2. Add to App.tsx
 // packages/app/src/App.tsx
 
-import { SystemVizPage } from '@systemviz/backstage-plugin';
+import { VOPRAPage } from '@vopra/backstage-plugin';
 
 const routes = (
   <FlatRoutes>
     {/* ... other routes ... */}
-    <Route path="/system-visualizer" element={<SystemVizPage />} />
+    <Route path="/vopra" element={<VOPRAPage />} />
   </FlatRoutes>
 );
 ```
@@ -808,16 +808,16 @@ const routes = (
 // 3. Add to sidebar
 // packages/app/src/components/Root/Root.tsx
 
-import { SystemVizIcon } from '@systemviz/backstage-plugin';
+import { VOPRAIcon } from '@vopra/backstage-plugin';
 
-<SidebarItem icon={SystemVizIcon} to="system-visualizer" text="System Map" />
+<SidebarItem icon={VOPRAIcon} to="vopra" text="System Map" />
 ```
 
 ```yaml
 # 4. Configure
 # app-config.yaml
 systemViz:
-  baseUrl: http://your-systemviz-instance:8080
+  baseUrl: http://your-vopra-instance:8080
 ```
 
 ---
@@ -934,10 +934,10 @@ alerting:
 | "Connection refused" | Service not running | Start the service first |
 | "CORS error" | Missing headers | Add CORS headers to your API |
 | "Timeout" | Slow service or network | Increase timeout in config |
-| "Invalid YAML" | Syntax error | Use `systemviz check` to validate |
+| "Invalid YAML" | Syntax error | Use `vopra check` to validate |
 | "Permission denied" | Port < 1024 | Use higher port or run with sudo |
 | "Docker not found" | Docker not running | Start Docker daemon |
-| "No services found" | Empty config | Add services to systemviz.yaml |
+| "No services found" | Empty config | Add services to vopra.yaml |
 
 ---
 
