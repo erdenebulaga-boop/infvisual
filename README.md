@@ -4,6 +4,8 @@
 
 ![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)
 ![Node](https://img.shields.io/badge/node-%3E%3D18-green.svg)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue.svg)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED.svg)
 
 ## Overview
 
@@ -11,13 +13,26 @@ VOPRA v2 provides a real-time dashboard for visualizing and monitoring your micr
 
 ### Key Features
 
-- **📊 dbdiagram.io-style Graph** - Clean boxes representing services with curved relationship lines
-- **🔍 Observer Agent** - Health checker that pings your services and reports status
-- **⚡ Real-time Updates** - WebSocket-based live metrics (no refresh needed)
-- **🚨 Alert System** - Configurable thresholds with notifications
-- **🐳 Service Discovery** - Auto-discover Docker containers and open ports
-- **🖱️ Drag-and-Drop** - Reposition nodes to organize your architecture
-- **📁 YAML/JSON Config** - Define services and relationships in config files
+- **dbdiagram.io-style Graph** - Clean boxes representing services with curved relationship lines
+- **Observer Agent** - Health checker that pings your services and reports status
+- **Real-time Updates** - WebSocket-based live metrics (no refresh needed)
+- **Alert System** - Configurable thresholds with notifications
+- **Service Discovery** - Auto-discover Docker containers and open ports
+- **Drag-and-Drop** - Reposition nodes to organize your architecture
+- **YAML/JSON Config** - Define services and relationships in config files
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Backend | Express.js + Node.js (TypeScript) |
+| Frontend | React 18 + Vite + Tailwind CSS |
+| Real-time | WebSockets (ws) |
+| Service Discovery | Docker (dockerode) |
+| Configuration | YAML / JSON |
+| CLI | Node.js CLI (TypeScript) |
+| Container | Docker + Docker Compose |
+| Runtime | Node.js >= 18 |
 
 ## Quick Start
 
@@ -26,7 +41,6 @@ VOPRA v2 provides a real-time dashboard for visualizing and monitoring your micr
 Run immediately without building (uses standalone server):
 
 ```bash
-cd vopra-v2
 node quick-start.js
 ```
 
@@ -43,6 +57,16 @@ npm run build
 
 # Start server
 npm start
+```
+
+### Option 3: Docker
+
+```bash
+# Production
+docker compose up vopra
+
+# Development (hot reload)
+docker compose --profile dev up vopra-dev
 ```
 
 ## Usage
@@ -111,11 +135,11 @@ npx vopra start -c vopra.yaml
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `id` | string | ✓ | Unique identifier |
-| `name` | string | ✓ | Display name |
-| `type` | enum | ✓ | `api`, `service`, `database`, `cache`, `queue`, `storage`, `gateway` |
-| `host` | string | ✓ | Hostname or IP |
-| `port` | number | ✓ | Port number |
+| `id` | string | Yes | Unique identifier |
+| `name` | string | Yes | Display name |
+| `type` | enum | Yes | `api`, `service`, `database`, `cache`, `queue`, `storage`, `gateway` |
+| `host` | string | Yes | Hostname or IP |
+| `port` | number | Yes | Port number |
 | `protocol` | string | | `http`, `https`, `tcp`, `postgres`, `redis`, `amqp` |
 | `healthCheck.path` | string | | Health endpoint path (default: `/health`) |
 | `healthCheck.interval` | number | | Check interval in seconds (default: 30) |
@@ -126,8 +150,8 @@ npx vopra start -c vopra.yaml
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `from` | string | ✓ | Source service ID |
-| `to` | string | ✓ | Target service ID |
+| `from` | string | Yes | Source service ID |
+| `to` | string | Yes | Target service ID |
 | `type` | enum | | `http`, `grpc`, `database`, `cache`, `queue`, `tcp` |
 | `label` | string | | Custom label for the connection |
 
@@ -135,19 +159,19 @@ npx vopra start -c vopra.yaml
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `name` | string | ✓ | Group name |
+| `name` | string | Yes | Group name |
 | `color` | string | | Group color |
-| `services` | array | ✓ | Array of service IDs |
+| `services` | array | Yes | Array of service IDs |
 
 ### Alerts
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `name` | string | ✓ | Alert name |
-| `severity` | enum | ✓ | `info`, `warning`, `critical` |
-| `condition.metric` | enum | ✓ | `responseTime`, `errorRate`, `uptime` |
-| `condition.operator` | enum | ✓ | `gt`, `lt`, `eq`, `gte`, `lte` |
-| `condition.value` | number | ✓ | Threshold value |
+| `name` | string | Yes | Alert name |
+| `severity` | enum | Yes | `info`, `warning`, `critical` |
+| `condition.metric` | enum | Yes | `responseTime`, `errorRate`, `uptime` |
+| `condition.operator` | enum | Yes | `gt`, `lt`, `eq`, `gte`, `lte` |
+| `condition.value` | number | Yes | Threshold value |
 
 ## API Reference
 
@@ -169,28 +193,31 @@ Connect to `ws://localhost:8080` for real-time updates:
 
 | Event | Direction | Description |
 |-------|-----------|-------------|
-| `init` | Server→Client | Initial state on connect |
-| `services_update` | Server→Client | Service metrics update |
-| `alert_new` | Server→Client | New alert triggered |
-| `alert_resolved` | Server→Client | Alert resolved |
+| `init` | Server → Client | Initial state on connect |
+| `services_update` | Server → Client | Service metrics update |
+| `alert_new` | Server → Client | New alert triggered |
+| `alert_resolved` | Server → Client | Alert resolved |
 | `position_update` | Bidirectional | Node position change |
 | `ping`/`pong` | Bidirectional | Keep-alive |
 
 ## Project Structure
 
 ```
-vopra-v2/
+vopra/
+├── packages/
+│   ├── shared/             # Shared types & config loaders
+│   ├── observer/           # Health check agent (Docker discovery + pings)
+│   ├── server/             # Express + WebSocket server
+│   ├── web/                # React dashboard (Vite + Tailwind)
+│   └── cli/                # Command-line interface
+├── examples/               # Example configurations (YAML & JSON)
+├── dx-research/            # Developer experience research & guidelines
+├── ux-research/            # User experience research & validation
 ├── quick-start.js          # Zero-build standalone server
-├── package.json            # Root package (workspaces)
-├── examples/               # Example configurations
-│   ├── vopra.json
-│   └── vopra.yaml
-└── packages/
-    ├── shared/             # Shared types & config
-    ├── observer/           # Health check agent
-    ├── server/             # Express + WebSocket server
-    ├── web/                # React dashboard
-    └── cli/                # Command-line interface
+├── Dockerfile              # Multi-stage production build
+├── docker-compose.yml      # Production & dev compose configs
+├── vopra.yaml              # Default configuration
+└── package.json            # Root package (npm workspaces)
 ```
 
 ## CLI Commands
@@ -215,6 +242,21 @@ vopra status
 vopra export [-o output.json]
 ```
 
+## NPM Scripts
+
+```bash
+npm run dev            # Watch mode (server + web concurrently)
+npm run dev:server     # Server only (watch mode)
+npm run dev:web        # Web frontend only (watch mode)
+npm run build          # Build all packages
+npm start              # Start production server
+npm run observe        # Run health check agent
+npm run docker:build   # Build Docker image
+npm run docker:up      # Start via Docker Compose
+npm run docker:down    # Stop Docker Compose
+npm run docker:dev     # Start dev mode with hot reload
+```
+
 ## Dashboard Features
 
 ### Service Nodes
@@ -222,10 +264,10 @@ vopra export [-o output.json]
 - **Drag to reposition** - Click and drag any service node
 - **Click for details** - See full metrics, connection info, and history
 - **Color-coded status**:
-  - 🟢 Green = Healthy
-  - 🟡 Yellow = Warning (response time > 200ms or error rate > 1%)
-  - 🔴 Red = Critical (response time > 500ms or error rate > 5%)
-  - ⚫ Gray = Unknown/Offline
+  - Green = Healthy
+  - Yellow = Warning (response time > 200ms or error rate > 1%)
+  - Red = Critical (response time > 500ms or error rate > 5%)
+  - Gray = Unknown/Offline
 
 ### Relationship Lines
 
@@ -248,7 +290,22 @@ vopra export [-o output.json]
 - Uptime percentage
 - Last check timestamp
 
+## Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PORT` | `8080` | Server port |
+| `NODE_ENV` | | `production` or `development` |
+| `CONFIG_FILE` | | Path to config file |
+| `DEMO_MODE` | `false` | Run with simulated data |
+
 ## Development
+
+### Prerequisites
+
+- Node.js >= 18
+- npm >= 9
+- Docker (optional, for container discovery and Docker deployment)
 
 ### Build All Packages
 
@@ -259,7 +316,7 @@ npm run build
 ### Development Mode
 
 ```bash
-# Watch mode for all packages
+# Watch mode for server + web
 npm run dev
 ```
 
@@ -269,21 +326,6 @@ npm run dev
 cd packages/web
 npm run build
 ```
-
-## Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `PORT` | 8080 | Server port |
-| `CONFIG_FILE` | | Path to config file |
-| `DEMO_MODE` | false | Run with simulated data |
-
-## Browser Support
-
-- Chrome 90+
-- Firefox 88+
-- Safari 14+
-- Edge 90+
 
 ## License
 
